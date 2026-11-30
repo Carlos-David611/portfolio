@@ -18,7 +18,8 @@ export default function BottoneTema() {
       const y = window.scrollY;
       const altezza = document.documentElement.scrollHeight;
 
-      if (y <= 10) {
+      // sulle pagine che restano ferme (Esperienze) la navbar non si nasconde
+      if (y <= 10 || document.querySelector("[data-pagina-ferma]")) {
         setNascosto(false);
         ultimo = y;
       } else if (altezza !== altezzaPagina) {

@@ -54,23 +54,32 @@ function Esperienza({ esperienza, posizione, totale }) {
           <h2 className={styles.azienda}>{esperienza.azienda}</h2>
           {esperienza.luogo && <p className={styles.luogo}>{esperienza.luogo}</p>}
         </div>
-        <p className={styles.descrizione}>{esperienza.descrizione}</p>
+        {/* sul telefono, se l'esperienza è troppo alta, scorre solo questa parte: anno, date,
+            ruolo e azienda restano fermi sopra */}
+        <div className={styles.finestra}>
+          <div className={styles.testo}>
+            <p className={styles.descrizione}>{esperienza.descrizione}</p>
 
-        <ul className={styles.tecnologie}>
-          {esperienza.tecnologie.map((tecnologia) => (
-            <li key={tecnologia}>{tecnologia}</li>
-          ))}
-        </ul>
+            <ul className={styles.tecnologie}>
+              {esperienza.tecnologie.map((tecnologia) => (
+                <li key={tecnologia}>{tecnologia}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </>
   );
 }
 
-export default function TimelineEsperienze({ esperienze }) {
+// intestazione: titolo e sottotitolo della pagina. Stanno nella parte ferma insieme alla timeline,
+// così scorrendo si muove solo il contenuto delle esperienze
+export default function TimelineEsperienze({ esperienze, intestazione }) {
   const { t } = useLingua();
   const [attiva, setAttiva] = useState(0);
   const sezione = useRef(null);
   const palco = useRef(null);
+  const griglia = useRef(null);
   const schede = useRef([]);
   const tratti = useRef({ inizi: [], cima: 0 });
   const n = esperienze.length;
@@ -91,10 +100,13 @@ export default function TimelineEsperienze({ esperienze }) {
       ultimaLarghezza = window.innerWidth;
       ultimaAltezza = window.innerHeight;
       cima = parseFloat(getComputedStyle(palco.current).top) || 0;
-      altezzaPalco = palco.current.clientHeight;
+      // lo spazio per le esperienze: la parte ferma senza il titolo
+      altezzaPalco = griglia.current.clientHeight;
       const passo = window.innerHeight * PASSO;
 
-      eccedenze = schede.current.map((s) => Math.max(0, Math.ceil(s.scrollHeight - altezzaPalco)));
+      // offsetHeight e non scrollHeight: le esperienze non attive sono spostate (transform) e
+      // scrollHeight conterebbe anche quello spostamento
+      eccedenze = schede.current.map((s) => Math.max(0, Math.ceil(s.offsetHeight - altezzaPalco)));
       lunghezze = eccedenze.map((e, i) => e + (i < n - 1 ? passo : passo * 0.5));
       inizi = [];
       corsa = 0;
@@ -103,7 +115,7 @@ export default function TimelineEsperienze({ esperienze }) {
         corsa += l;
       }
       tratti.current = { inizi, cima };
-      el.style.height = `${Math.ceil(altezzaPalco + corsa)}px`;
+      el.style.height = `${Math.ceil(palco.current.offsetHeight + corsa)}px`;
     }
 
     function aggiorna() {
@@ -120,11 +132,18 @@ export default function TimelineEsperienze({ esperienze }) {
       }
       const dentro = fatto - inizi[nuova];
 
+      let sale = false;
       schede.current.forEach((s, i) => {
         if (!eccedenze[i]) return;
         const su = i < nuova ? eccedenze[i] : i > nuova ? 0 : Math.min(dentro, eccedenze[i]);
         s.style.setProperty("--scorri", `${-su}px`);
+        if (i === nuova && su > 0) sale = true;
       });
+      const contenitore = schede.current[0]?.parentElement;
+      if (contenitore && sale !== "scorre" in contenitore.dataset) {
+        if (sale) contenitore.dataset.scorre = "";
+        else delete contenitore.dataset.scorre;
+      }
 
       const parte = nuova < n - 1 && lunghezze[nuova] ? dentro / lunghezze[nuova] : 0;
       const riempi = (nuova + 0.5 + parte) / n;
@@ -138,8 +157,7 @@ export default function TimelineEsperienze({ esperienze }) {
     const ridimensiona = () => {
       // sul telefono la barra dell'indirizzo che compare e sparisce cambia di poco l'altezza:
       // lì non si rimisura, altrimenti la pagina cambierebbe lunghezza mentre scorri
-      const soloBarra =
-        window.innerWidth === ultimaLarghezza && Math.abs(window.innerHeight - ultimaAltezza) < 160;
+      const soloBarra = window.innerWidth === ultimaLarghezza && Math.abs(window.innerHeight - ultimaAltezza) < 160;
       if (!soloBarra) misura();
       pianifica();
     };
@@ -172,43 +190,47 @@ export default function TimelineEsperienze({ esperienze }) {
       ref={sezione}
       className={styles.timeline}
       style={{ "--quante": n }}
+      data-pagina-ferma=""
       aria-label={t("timeline.elenco")}
     >
       <div ref={palco} className={styles.palco}>
-        <ol className={styles.linea}>
-          {esperienze.map((voce, posizione) => {
-            const data = leggiData(voce.inizio);
-            const etichetta = `${voce.azienda}, ${t(`timeline.mese${data.mese}`)} ${data.anno}`;
-            return (
-              <li key={voce.azienda + voce.inizio}>
-                <button
-                  type="button"
-                  className={`${styles.punto} ${posizione === attiva ? styles.attivo : ""} ${posizione < attiva ? styles.passato : ""}`}
-                  onClick={() => vai(posizione)}
-                  aria-current={posizione === attiva ? "step" : undefined}
-                  aria-label={etichetta}
-                  title={etichetta}
-                >
-                  <span className={styles.pallino} />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        {intestazione}
+        <div ref={griglia} className={styles.griglia}>
+          <ol className={styles.linea}>
+            {esperienze.map((voce, posizione) => {
+              const data = leggiData(voce.inizio);
+              const etichetta = `${voce.azienda}, ${t(`timeline.mese${data.mese}`)} ${data.anno}`;
+              return (
+                <li key={voce.azienda + voce.inizio}>
+                  <button
+                    type="button"
+                    className={`${styles.punto} ${posizione === attiva ? styles.attivo : ""} ${posizione < attiva ? styles.passato : ""}`}
+                    onClick={() => vai(posizione)}
+                    aria-current={posizione === attiva ? "step" : undefined}
+                    aria-label={etichetta}
+                    title={etichetta}
+                  >
+                    <span className={styles.pallino} />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
 
-        <div className={styles.schede}>
-          {esperienze.map((voce, posizione) => (
-            <div
-              key={voce.azienda + voce.inizio}
-              ref={(nodo) => {
-                schede.current[posizione] = nodo;
-              }}
-              className={styles.scheda}
-              data-stato={posizione === attiva ? "attiva" : posizione < attiva ? "prima" : "dopo"}
-            >
-              <Esperienza esperienza={voce} posizione={posizione} totale={n} />
-            </div>
-          ))}
+          <div className={styles.schede}>
+            {esperienze.map((voce, posizione) => (
+              <div
+                key={voce.azienda + voce.inizio}
+                ref={(nodo) => {
+                  schede.current[posizione] = nodo;
+                }}
+                className={styles.scheda}
+                data-stato={posizione === attiva ? "attiva" : posizione < attiva ? "prima" : "dopo"}
+              >
+                <Esperienza esperienza={voce} posizione={posizione} totale={n} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

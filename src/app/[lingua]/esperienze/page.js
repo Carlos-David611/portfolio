@@ -9,16 +9,15 @@ export default async function Esperienze() {
   const { t, dati } = await leggiLinguaPagina();
 
   return (
-    <>
-      <header className="esperienze-intestazione">
-        <p className="competenze-etichetta">{t("esperienze.etichetta")}</p>
-        <h1 className="pagina-titolo">{t("esperienze.titolo")}</h1>
-        <p className="esperienze-sottotitolo">
-          {t("esperienze.sottotitolo")}
-        </p>
-      </header>
-
-      <TimelineEsperienze esperienze={dati(esperienze)} />
-    </>
+    <TimelineEsperienze
+      esperienze={dati(esperienze)}
+      intestazione={
+        <header className="esperienze-intestazione">
+          <p className="competenze-etichetta">{t("esperienze.etichetta")}</p>
+          <h1 className="pagina-titolo">{t("esperienze.titolo")}</h1>
+          <p className="esperienze-sottotitolo">{t("esperienze.sottotitolo")}</p>
+        </header>
+      }
+    />
   );
 }

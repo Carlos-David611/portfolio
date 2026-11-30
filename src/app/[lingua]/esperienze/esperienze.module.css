@@ -2,13 +2,13 @@
    TIMELINE ESPERIENZE (TimelineEsperienze.js)
    La sezione resta ferma e scorrendo le esperienze si danno il cambio, una alla volta.
    Computer: anno grande | linea del tempo | dettagli
-   Telefono: linea del tempo a sinistra, anno e dettagli a destra
+   Telefono e tablet in verticale: linea del tempo a sinistra, anno e dettagli a destra
    Se un'esperienza è più alta dello spazio, il suo testo sale mentre scorri (--scorri, dal JavaScript)
    ========================================================== */
 
 .timeline {
   position: relative;
-  margin: 2rem 0 0;
+  margin: 0;
   --avanzamento: 0;
   --col-anni: clamp(14rem, 27vw, 22rem);
   --col-linea: clamp(3.5rem, 6vw, 6rem);
@@ -22,18 +22,35 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1180px) and (orientation: portrait) {
   .timeline {
     --col-anni: 0px;
     --col-linea: 2rem;
   }
 }
 
+/* la parte ferma: titolo della pagina e timeline. "top" è proprio dove sta all'apertura
+   (navbar 12px + 64px, poi 2rem del contenuto): così fin dall'inizio non si sposta niente */
 .palco {
+  --cima: calc(var(--altezza-navbar) + 12px + 2rem);
   position: sticky;
-  top: calc(var(--altezza-navbar) + 12px + 1.5rem);
-  height: calc(100svh - var(--altezza-navbar) - 12px - 3rem);
-  max-height: 50rem;
+  top: var(--cima);
+  height: calc(100svh - var(--cima) - 1.5rem);
+  max-height: 60rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.palco > header {
+  flex: none;
+  /* spazio netto tra il titolo della pagina e la timeline: sono due cose diverse
+     e non devono sembrare un unico blocco (vicinanza, Gestalt) */
+  margin-bottom: clamp(3rem, 7svh, 4.5rem);
+}
+
+.griglia {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: var(--col-anni) var(--col-linea) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -143,6 +160,48 @@
   display: grid;
   align-items: start;
   min-height: 0;
+  /* il testo che sale (esperienze più alte dello schermo) resta dentro la sezione:
+     non passa sopra la navbar e il titolo */
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
+/* mentre il testo sale, in alto sfuma invece di essere tagliato di netto */
+.schede[data-scorre] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem);
+}
+
+/* sul computer sfuma solo la colonna dei dettagli: la parte a sinistra (anno e linea) resta piena */
+@media (min-width: 1181px), (min-width: 769px) and (orientation: landscape) {
+  .schede[data-scorre] {
+    -webkit-mask-image:
+      linear-gradient(#000, #000),
+      linear-gradient(to bottom, transparent 0, #000 2.5rem);
+    -webkit-mask-size: calc(var(--col-anni) + var(--col-linea)) 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image:
+      linear-gradient(#000, #000),
+      linear-gradient(to bottom, transparent 0, #000 2.5rem);
+    mask-size: calc(var(--col-anni) + var(--col-linea)) 100%, 100% 100%;
+    mask-repeat: no-repeat;
+  }
+}
+
+/* schermi bassi (portatili): titolo più compatto, così le esperienze ci stanno senza scorrere */
+@media (min-width: 769px) and (max-height: 860px) {
+  .palco > header :global(.pagina-titolo) {
+    font-size: clamp(2.2rem, 7svh, 3.6rem);
+    margin-bottom: 0.4rem;
+  }
+
+  .palco > header :global(.esperienze-sottotitolo) {
+    font-size: 1.05rem;
+  }
+
+  .palco > header {
+    margin-bottom: clamp(2.25rem, 6svh, 3rem);
+  }
 }
 
 .scheda {
@@ -150,7 +209,47 @@
   display: grid;
   grid-template-columns: var(--col-anni) var(--col-linea) minmax(0, 1fr);
   align-items: start;
-  transform: translateY(var(--scorri, 0px));
+}
+
+/* il testo che sale (--scorri, dal JavaScript). Sul computer sale solo la colonna dei dettagli:
+   l'anno resta fermo e intero. "translate" e non "transform": quello serve al cambio di esperienza */
+@media (min-width: 1181px), (min-width: 769px) and (orientation: landscape) {
+  .dettagli {
+    translate: 0 var(--scorri, 0px);
+  }
+}
+
+/* telefono e tablet in verticale: anno, date, ruolo e azienda restano fermi, sale solo il testo
+   (descrizione e tag) dentro la sua finestra, che lo taglia in alto con una sfumatura */
+@media (max-width: 768px), (max-width: 1180px) and (orientation: portrait) {
+  /* la timeline è alta quanto il suo contenuto (l'esperienza più lunga), non quanto lo schermo:
+     niente vuoto sotto il titolo e la linea accompagna il testo. Se non ci sta, il testo scorre */
+  .palco {
+    height: auto;
+    max-height: calc(100svh - var(--cima) - 1.5rem);
+  }
+
+  .griglia {
+    flex: 0 1 auto;
+  }
+
+  .finestra {
+    overflow: clip;
+  }
+
+  .testo {
+    translate: 0 var(--scorri, 0px);
+  }
+
+  .schede[data-scorre] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .schede[data-scorre] .scheda[data-stato="attiva"] .finestra {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2rem);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 2rem);
+  }
 }
 
 .anni {
@@ -162,7 +261,7 @@
   grid-column: 3;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1180px) and (orientation: portrait) {
   .scheda {
     align-items: start;
   }
@@ -229,7 +328,7 @@
   font-weight: 500;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1180px) and (orientation: portrait) {
   .annoGrande {
     flex-basis: 100%;
     font-size: clamp(3.6rem, min(22vw, 12svh), 6rem);
@@ -437,4 +536,79 @@
     0 0 0 5px rgba(244, 245, 246, 0.95),
     0 0 0 6px rgba(30, 58, 95, 0.5),
     0 0 18px 4px rgba(30, 58, 95, 0.3);
+}
+
+/* ---------- Tablet in verticale ----------
+   (anche l'iPad mini, 768px) stessa disposizione del telefono, ma lo spazio è molto di più: testi più grandi (seguono
+   l'altezza dello schermo) */
+@media (min-width: 600px) and (max-width: 1180px) and (orientation: portrait) {
+  .timeline {
+    --col-linea: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+
+  .annoGrande {
+    font-size: clamp(5rem, min(16vw, 10svh), 10rem);
+  }
+
+  .annoPiccolo,
+  .contatore {
+    font-size: 1.05rem;
+  }
+
+  .periodo {
+    font-size: 1.15rem;
+  }
+
+  .ruolo {
+    font-size: clamp(2.4rem, min(6.5vw, 5.5svh), 4.6rem);
+  }
+
+  .azienda {
+    font-size: clamp(1.4rem, 2.6svh, 2.2rem);
+  }
+
+  .luogo {
+    font-size: 1.25rem;
+  }
+
+  .descrizione {
+    max-width: none;
+    font-size: clamp(1.15rem, 2svh, 1.6rem);
+  }
+
+  .tecnologie li {
+    font-size: 1.05rem;
+  }
+}
+
+/* ---------- Telefono in verticale ----------
+   il titolo della pagina resta fermo e occupa spazio: titolo, sottotitolo e anno più compatti,
+   così le esperienze ci stanno intere (solo i testi molto lunghi scorrono) */
+@media (max-width: 599px) {
+  .palco > header :global(.pagina-titolo) {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    margin-bottom: 0.25rem;
+  }
+
+  .palco > header :global(.esperienze-sottotitolo) {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .palco > header {
+    margin-bottom: 2.75rem;
+  }
+
+  .annoGrande {
+    font-size: clamp(3rem, min(17vw, 9svh), 4.6rem);
+  }
+
+  .annoPiccolo {
+    margin-top: 0.6rem;
+  }
+
+  .anni {
+    margin-bottom: 0.8rem;
+  }
 }
