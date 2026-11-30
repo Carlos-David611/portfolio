@@ -58,7 +58,6 @@ export default function Badge({
     >
       <div
         className={`${styles.pendolo} ${respira ? styles.respira : ""}`}
-        // le animazioni degli elementi dentro arrivano fin qui: conta solo quella del pendolo
         onAnimationEnd={(e) => e.target === e.currentTarget && setRespira(true)}
       >
         <div className={styles.laccio}>

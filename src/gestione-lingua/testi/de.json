@@ -76,18 +76,12 @@
   },
   "galleria": {
     "ruolo": "Galerie",
-    "istruzioni": "Zertifikate: mit den Pfeiltasten blättern und mit Enter das Zertifikat öffnen",
+    "istruzioni": "Zertifikate: seitlich scrollen zum Durchblättern, ein Blatt mit der Maus, durch Antippen oder mit den Pfeiltasten entfalten",
     "posizione": "Zertifikat {n} von {tot}: {nome}, {ente}",
-    "suggerimento": "Scrollen oder ziehen zum Entdecken",
-    "apri": "Zertifikat öffnen"
-  },
-  "visore": {
-    "titolo": "Zertifikat: {nome}",
-    "pagina": "{titolo}, Seite {n} von {tot}",
-    "chiudi": "Zertifikat schließen",
-    "caricamento": "Zertifikat wird geladen…",
-    "errore": "Das Zertifikat kann hier nicht angezeigt werden.",
-    "apriPdf": "PDF öffnen"
+    "suggerimento": "Seitlich scrollen · ein Blatt berühren oder darüberfahren zum Entfalten",
+    "precedenti": "Vorherige Zertifikate",
+    "successive": "Weitere Zertifikate",
+    "chiudi": "Schließen"
   },
   "contatti": {
     "titolo": "Kontakt"

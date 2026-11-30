@@ -8,7 +8,6 @@ export const generateMetadata = () => metadati("certificazioni");
 
 export default async function Certificazioni() {
   const { t, dati } = await leggiLinguaPagina();
-  // dalla più recente alla più vecchia
   const ordinate = [...dati(certificazioni)].sort((a, b) => b.data.localeCompare(a.data));
 
   return (

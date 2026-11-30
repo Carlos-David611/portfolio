@@ -10,8 +10,6 @@ export function alternative(pagina) {
 
 const LOCALE = { it: "it_IT", en: "en_US", de: "de_DE", es: "es_ES" };
 
-// i metadati di una pagina: titolo, descrizione, indirizzo ufficiale, lingue e anteprima social.
-// In una pagina: export const generateMetadata = () => metadati("progetti");
 export async function metadati(pagina) {
   const { lingua, valida, t } = await leggiLingua();
   if (!valida || !PAGINE.includes(pagina)) return {};

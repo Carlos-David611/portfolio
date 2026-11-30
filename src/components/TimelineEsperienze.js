@@ -72,15 +72,12 @@ export default function TimelineEsperienze({ esperienze }) {
   const sezione = useRef(null);
   const palco = useRef(null);
   const schede = useRef([]);
-  // dove comincia nello scroll il tratto di ogni esperienza (serve anche al clic sui pallini)
   const tratti = useRef({ inizi: [], cima: 0 });
   const n = esperienze.length;
 
   useEffect(() => {
     const el = sezione.current;
     let fotogramma = 0;
-    // le misure si leggono una volta (e quando cambia la finestra), non a ogni fotogramma:
-    // leggere gli stili mentre scorri costringe il browser a ricalcolare e lo scroll perde fluidità
     let cima = 0;
     let altezzaPalco = 0;
     let eccedenze = [];
@@ -97,10 +94,7 @@ export default function TimelineEsperienze({ esperienze }) {
       altezzaPalco = palco.current.clientHeight;
       const passo = window.innerHeight * PASSO;
 
-      // quanto ogni esperienza è più alta dello spazio: quella parte si legge scorrendo
       eccedenze = schede.current.map((s) => Math.max(0, Math.ceil(s.scrollHeight - altezzaPalco)));
-      // il tratto di ogni esperienza: il testo che sale, poi il passaggio alla successiva.
-      // L'ultima ha mezzo passo: resta ferma un po' prima che la pagina riprenda a scorrere
       lunghezze = eccedenze.map((e, i) => e + (i < n - 1 ? passo : passo * 0.5));
       inizi = [];
       corsa = 0;
@@ -109,7 +103,6 @@ export default function TimelineEsperienze({ esperienze }) {
         corsa += l;
       }
       tratti.current = { inizi, cima };
-      // la sezione è alta quanto serve: lo spazio fermo più tutta la corsa
       el.style.height = `${Math.ceil(altezzaPalco + corsa)}px`;
     }
 
@@ -127,15 +120,12 @@ export default function TimelineEsperienze({ esperienze }) {
       }
       const dentro = fatto - inizi[nuova];
 
-      // il testo di ogni esperienza lunga sale insieme allo scroll, 1 pixel per pixel
       schede.current.forEach((s, i) => {
         if (!eccedenze[i]) return;
         const su = i < nuova ? eccedenze[i] : i > nuova ? 0 : Math.min(dentro, eccedenze[i]);
         s.style.setProperty("--scorri", `${-su}px`);
       });
 
-      // la linea si riempie fino al pallino attivo e poi avanza verso il successivo.
-      // I pallini stanno a metà di ogni tratto (flex: 1)
       const parte = nuova < n - 1 && lunghezze[nuova] ? dentro / lunghezze[nuova] : 0;
       const riempi = (nuova + 0.5 + parte) / n;
       el.style.setProperty("--avanzamento", Math.min(Math.max(riempi, 0), 1).toFixed(4));
@@ -156,7 +146,6 @@ export default function TimelineEsperienze({ esperienze }) {
 
     misura();
     aggiorna();
-    // i caratteri possono arrivare dopo e cambiare l'altezza dei testi: si rimisura
     document.fonts?.ready.then(() => {
       misura();
       pianifica();
@@ -171,12 +160,10 @@ export default function TimelineEsperienze({ esperienze }) {
     };
   }, [n]);
 
-  // clic su un pallino: scorre fino all'inizio di quell'esperienza
   function vai(indice) {
     const comportamento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     const { inizi, cima } = tratti.current;
     const inizioSezione = sezione.current.getBoundingClientRect().top + window.scrollY - cima;
-    // +2: appena dentro il suo tratto, così diventa subito quella attiva
     window.scrollTo({ top: inizioSezione + (inizi[indice] ?? 0) + (indice ? 2 : 0), behavior: comportamento });
   }
 

@@ -8,13 +8,11 @@
   z-index: 5;
   transform: translateY(-110%);
   visibility: hidden;
-  /* la profondità di tutte le rotazioni 3D: più è basso, più l'effetto è forte */
   perspective: 1000px;
 }
 
 .visibile {
   visibility: visible;
-  /* durata della caduta e attesa prima che parta: breve, il badge arriva subito */
   animation: badge-cade 0.85s cubic-bezier(0.3, 1.3, 0.6, 1) 0.05s forwards;
 }
 
@@ -28,7 +26,6 @@
   flex-direction: column;
   align-items: center;
   transform-origin: top center;
-  /* quanto si muove il badge: 1 = normale, più alto = movimenti più ampi */
   --forza-animazione: 0.8;
   clip-path: inset(0 -100vw -100vw -100vw);
 }
@@ -59,9 +56,6 @@
   75%      { transform: rotateZ(calc(-1.5deg * var(--forza-animazione))) rotateY(calc(-18deg * var(--forza-animazione))); }
 }
 
-/* il laccio finisce dietro la navbar: 40px restano dietro il vetro, 80px si vedono sotto.
-   Per allungarlo cambia height e animation-range qui sotto con lo stesso numero,
-   il range del tema giorno (la parte visibile) e il padding-top di .home-testo in globals.css */
 .laccio {
   width: 36px;
   height: 120px;
@@ -84,8 +78,6 @@
   white-space: nowrap;
 }
 
-/* scrollando il laccio si accorcia dietro la navbar, così non spunta mai sopra di essa:
-   animation-range è la sua altezza, così si accorcia di 1px per ogni px di scroll */
 @media (min-width: 769px) {
   @supports (animation-timeline: scroll()) {
     .laccio {
@@ -206,9 +198,6 @@
   padding: 36px 18px 52px;
 }
 
-/* lo sfondo animato dentro la card: una copia di quello della pagina, grande come la card.
-   Le macchie di luce sono rimesse in posizione rispetto alla card (agli angoli e di lato),
-   così passano intorno alla foto e si vedono su ogni schermo */
 .fondoCard {
   position: absolute;
   inset: 0;
@@ -264,8 +253,6 @@
   opacity: 0.45;
 }
 
-/* il velo scuro sopra lo sfondo: tiene leggibili nome e logo.
-   Più sono alti gli ultimi numeri, più la card è scura e l'animazione si vede meno */
 .fondoCard::after {
   content: "";
   position: absolute;
@@ -401,8 +388,6 @@
   }
 }
 
-/* sul telefono e sul tablet (col dito) il laccio è più corto: il badge sta sotto il testo
-   e così resta più vicino. Su computer no, nemmeno con la finestra stretta: lì resta com'era */
 @media (max-width: 768px) and (hover: none) {
   .laccio {
     height: 18px;
@@ -413,9 +398,6 @@
   }
 }
 
-/* tablet più grandi (col dito): il badge pende dalla navbar come su computer, con il laccio
-   più corto di 30px in tutto. "PORTFOLIO" un poco più piccola per restare sotto la navbar.
-   Il testo accanto sale degli stessi 30px: .home-testo in globals.css */
 @media (min-width: 769px) and (max-width: 1366px) and (hover: none) {
   .laccio {
     height: 104px;
@@ -448,11 +430,6 @@
   }
 }
 
-/* ---------- Tema giorno ----------
-   il badge resta scuro di proposito: è un oggetto, non cambia con la luce.
-   Cambia solo il laccio: il vetro di giorno è quasi trasparente, e i 40px di laccio dietro
-   la navbar si vedrebbero. Così il laccio esce dal bordo inferiore della navbar, anche scrollando.
-   40px = la parte dietro il vetro; 80px = la parte visibile (i due fanno height di .laccio) */
 @media (min-width: 769px) {
   :global(:root[data-tema="giorno"]) .laccio {
     clip-path: inset(40px 0 0 0);
@@ -471,14 +448,10 @@
   to   { clip-path: inset(100% 0 0 0); }
 }
 
-/* la parte rossa è un poco trasparente: senza un fondo scuro, sul bianco della pagina
-   sbiadirebbe. Così il badge ha gli stessi colori della notte */
 :global(:root[data-tema="giorno"]) .card {
   background: #0e0b0a;
 }
 
-/* l'animazione dentro la card: di giorno ha il blu della pagina.
-   Un blu più chiaro del navy, che sul nero del badge non si vedrebbe */
 :global(:root[data-tema="giorno"]) .fondoCard :global(.blob) {
   background: radial-gradient(
     circle,

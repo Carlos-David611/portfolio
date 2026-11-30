@@ -21,7 +21,7 @@ export const metadata = {
 export const generateStaticParams = () => LINGUE.map((l) => ({ lingua: l.codice }));
 
 // le sezioni dei testi che servono ai componenti interattivi: le altre restano sul server
-const SEZIONI_BROWSER = ["menu", "tema", "lingua", "timeline", "galleria", "visore", "cursore"];
+const SEZIONI_BROWSER = ["menu", "tema", "lingua", "timeline", "galleria", "cursore"];
 
 const persona = {
   "@context": "https://schema.org",

@@ -76,18 +76,12 @@
   },
   "galleria": {
     "ruolo": "galería",
-    "istruzioni": "Certificados: usa las flechas para recorrerlos e Intro para abrir el certificado",
+    "istruzioni": "Certificaciones: desplázate de lado para verlas, despliega una hoja pasando por encima, tocándola o con las flechas",
     "posizione": "Certificado {n} de {tot}: {nome}, {ente}",
-    "suggerimento": "Desplaza o arrastra para explorar",
-    "apri": "Abrir el certificado"
-  },
-  "visore": {
-    "titolo": "Certificado: {nome}",
-    "pagina": "{titolo}, página {n} de {tot}",
-    "chiudi": "Cerrar el certificado",
-    "caricamento": "Cargando el certificado…",
-    "errore": "No se puede mostrar el certificado aquí.",
-    "apriPdf": "Abrir el PDF"
+    "suggerimento": "Desplázate de lado · pasa por encima o toca una hoja para desplegarla",
+    "precedenti": "Certificaciones anteriores",
+    "successive": "Más certificaciones",
+    "chiudi": "Cerrar"
   },
   "contatti": {
     "titolo": "Contacto"

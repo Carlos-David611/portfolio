@@ -76,18 +76,12 @@
   },
   "galleria": {
     "ruolo": "gallery",
-    "istruzioni": "Certifications: use the arrow keys to browse and Enter to open the certificate",
+    "istruzioni": "Certifications: scroll sideways to browse, unfold a sheet by hovering it, tapping it or with the arrow keys",
     "posizione": "Certificate {n} of {tot}: {nome}, {ente}",
-    "suggerimento": "Scroll or drag to explore",
-    "apri": "Open the certificate"
-  },
-  "visore": {
-    "titolo": "Certificate: {nome}",
-    "pagina": "{titolo}, page {n} of {tot}",
-    "chiudi": "Close the certificate",
-    "caricamento": "Loading the certificate…",
-    "errore": "The certificate can't be shown here.",
-    "apriPdf": "Open the PDF"
+    "suggerimento": "Scroll sideways · hover or tap a sheet to unfold it",
+    "precedenti": "Previous certifications",
+    "successive": "More certifications",
+    "chiudi": "Close"
   },
   "contatti": {
     "titolo": "Contact"

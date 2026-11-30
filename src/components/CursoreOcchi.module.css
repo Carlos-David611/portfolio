@@ -1,7 +1,5 @@
 .pillola {
-  /* l'unica misura da toccare */
   --h: 28px;
-  /* larghezza 128px con altezza 36px: 128 / 36 = 3.556 */
   --w: calc(var(--h) * 3.556);
   --occhio-px: calc(var(--h) * var(--occhio));
   --pupilla-px: calc(var(--occhio-px) * var(--pupilla));

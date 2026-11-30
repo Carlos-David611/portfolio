@@ -16,7 +16,7 @@ const CASUALITA = 0.3; // ±30% sull'intervallo, così non sembra un metronomo
 const GUARDA_DOVE_VA = true; // gli occhi guardano anche la direzione del movimento
 const INTERATTIVI = "a, button, input";
 const RESTA_DOPO_TOCCO = 1200; // col dito: quanti ms resta visibile dopo che lo hai sollevato
-const MARGINE = 8; // distanza minima dai bordi dello schermo
+const MARGINE = 8;
 
 // mouse e dito: la vedono tutti, tranne chi ha chiesto al sistema meno movimento
 const MENO_MOVIMENTO = "(prefers-reduced-motion: reduce)";
@@ -95,7 +95,6 @@ function Pillola() {
       const k = d > 0 ? Math.min(d / GUADAGNO_SGUARDO, 1) / d : 0;
       const ox = (gx * k * corsa).toFixed(2);
       const oy = (gy * k * corsa).toFixed(2);
-      // filter: cambiando lingua la pillola si ricrea, e per un istante questi elementi non ci sono
       for (const p of pupille.current.filter(Boolean)) p.style.transform = `translate(${ox}px, ${oy}px)`;
 
       const fermo = Math.abs(mx - x) < 0.1 && Math.abs(my - y) < 0.1 && Math.abs(vx) + Math.abs(vy) < 0.05;
@@ -126,7 +125,6 @@ function Pillola() {
       avvia();
     }
 
-    // mouse e penna. Il dito no: lo seguono gli eventi touch, che continuano anche mentre la pagina scorre
     function muovi(e) {
       if (e.pointerType === "touch") return;
       segui(e.clientX, e.clientY, e.target, "mouse");

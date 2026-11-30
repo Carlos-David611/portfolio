@@ -20,18 +20,11 @@
   gap: 2.25rem;
 }
 
-/* il posto della card: dà la prospettiva e legge il cursore (CardInclinata.js) */
 .posto {
-  /* più è basso, più la profondità è forte */
   perspective: 1100px;
 }
 
-/* ---------- la card ----------
-   "Fractal glass": una fascia di colori che scorre dietro un vetro a coste verticali.
-   I colori stanno in queste variabili, uguali di giorno e di notte */
 .card {
-  /* i colori del Fractal Glass, scuri e un po' smorzati: blu notte, ciano, cremisi, arancio, pesca.
-     Abbastanza profondi per i testi bianchi, non così accesi da affaticare la lettura */
   --f-fondo: #0f1a2e;
   --f-1: #1b2c4b;
   --f-2: #2a9dbd;
@@ -39,10 +32,8 @@
   --f-4: #df6a42;
   --f-5: #e6ab8c;
   --f-testo: #fff;
-  /* la larghezza di una costa del vetro */
   --costa: 22px;
 
-  /* quanto sporgono i contenuti: 0 a riposo, 1 col cursore sopra */
   --alza: 0;
 
   position: relative;
@@ -51,9 +42,7 @@
   height: 100%;
   margin: 0;
   padding: 2.25rem;
-  /* niente overflow: hidden: appiattirebbe il 3D. Il vetro si ritaglia da solo (.fractal) */
   transform-style: preserve-3d;
-  /* la posa di riposo, un poco coricata come i box del sito. --rx e --ry: il cursore */
   transform: rotateX(var(--rx, 5deg)) rotateY(var(--ry, 0deg)) translateZ(calc(14px * var(--alza)));
   transform-origin: center 60%;
   border-radius: 28px;
@@ -61,12 +50,10 @@
   background: var(--f-fondo);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
-    /* riflessi sui bordi */
     inset 0 2px 1px rgba(255, 255, 255, 0.45),
     inset 2px 0 2px rgba(255, 255, 255, 0.12),
     inset -2px 0 2px rgba(0, 0, 0, 0.3),
     inset 0 -4px 10px rgba(0, 0, 0, 0.45),
-    /* lo spessore della lastra */
     0 2px 0 #35466a,
     0 4px 0 #2b3a5a,
     0 6px 0 #22304c,
@@ -74,7 +61,6 @@
     0 10px 0 #141d32,
     0 12px 0 #0f1727,
     0 14px 0 #0b111d,
-    /* l'ombra sulla pagina */
     0 24px 24px var(--ombra-vicina),
     0 50px 70px var(--ombra-lontana);
   --ombra-vicina: rgba(0, 0, 0, 0.5);
@@ -92,7 +78,6 @@
   border-color: rgba(255, 255, 255, 0.4);
 }
 
-/* i contenuti stanno sopra il vetro, ognuno alla sua altezza (--quota) */
 .card > :not(.fractal) {
   --quota: 20px;
   position: relative;
@@ -113,7 +98,6 @@
   --quota: 34px;
 }
 
-/* il riflesso che segue il cursore sulla lastra */
 .card::before {
   content: "";
   position: absolute;
@@ -152,8 +136,6 @@
     var(--f-1) 80%,
     var(--f-1) 100%
   );
-  /* niente blur: le sfumature sono già morbide, e sfocare una fascia così grande in movimento pesa */
-  /* il passaggio di luce: entra da sinistra, riempie la card, esce a destra, poi riparte */
   animation: flusso-scorre 24s infinite;
 }
 
@@ -170,12 +152,9 @@
   }
 }
 
-/* la seconda copia si vede solo da una costa sì e una no (la maschera è ferma, la fascia
-   dentro scorre): così la luce sembra spezzata a gradini, e i gradini cambiano mentre scorre */
 .strisce {
   position: absolute;
   inset: 0;
-  /* gradini più delicati: la differenza tra una costa e l'altra si vede, ma non affatica */
   opacity: 0.65;
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--costa), transparent var(--costa) calc(var(--costa) * 2));
   mask-image: repeating-linear-gradient(90deg, #000 0 var(--costa), transparent var(--costa) calc(var(--costa) * 2));
@@ -210,8 +189,6 @@
   position: absolute;
   inset: 0;
   background:
-    /* un velo scuro più forte in alto, dove ci sono titolo e descrizione: lì le coste si calmano
-       e il testo bianco si legge bene. In basso il vetro colorato si vede pieno */
     linear-gradient(180deg, rgba(9, 13, 25, 0.6) 0%, rgba(9, 13, 25, 0.48) 45%, rgba(9, 13, 25, 0.18) 75%, rgba(9, 13, 25, 0.3) 100%),
     repeating-linear-gradient(
       90deg,
@@ -254,9 +231,6 @@
   transform: scaleX(1);
 }
 
-/* ---------- il simbolo del progetto ----------
-   sulla riga del numero, al centro: una lente di vetro spessa, un poco inclinata come i box del sito.
-   Niente backdrop-filter: il vetro è fatto di sfumature, così non pesa */
 .simbolo {
   position: relative;
   grid-column: 2;
@@ -402,7 +376,6 @@
   color: #000;
 }
 
-/* il bottone resta sempre in fondo alla card */
 .bottone {
   margin-top: auto;
   align-self: flex-start;
@@ -438,7 +411,6 @@
     padding: 1.75rem;
   }
 
-  /* sul telefono le card sono alte: con meno gradi non si stringono in cima */
   .card {
     transform: rotateX(var(--rx, 2deg)) rotateY(var(--ry, 0deg));
   }
@@ -468,4 +440,3 @@
   }
 }
 
-/* tema giorno: cambia solo l'ombra, le card hanno gli stessi colori di giorno e di notte */

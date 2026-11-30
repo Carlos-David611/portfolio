@@ -9,7 +9,6 @@ export function creaT(testi) {
   };
 }
 
-// I dati (data/*.js): dove trova { it, en, de, es } tiene solo il testo nella lingua chiesta
 export function scegliLingua(dato, lingua) {
   if (Array.isArray(dato)) return dato.map((voce) => scegliLingua(voce, lingua));
   if (dato && typeof dato === "object") {

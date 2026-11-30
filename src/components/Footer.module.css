@@ -5,10 +5,7 @@
 .footer {
   position: relative;
   width: calc(100% - 2rem);
-  /* STACCO 1: tanto spazio sopra, per far capire che il contenuto è finito */
   margin: 8rem auto 1rem;
-  /* ai lati: almeno il margine normale, ma sui monitor larghi i contenuti restano nei 1200px
-     al centro, allineati al resto della pagina. (100% - 1200px) / 2 = lo spazio che avanza */
   padding: clamp(2.5rem, 5vw, 4rem) max(clamp(1.5rem, 4vw, 3.5rem), calc((100% - 1200px) / 2)) 1.5rem;
   border-radius: 40px 40px 24px 24px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -273,8 +270,6 @@
   }
 }
 
-/* ---------- Tablet ----------
-   sopra ci sono già i 2rem di margine della pagina: in tutto circa 75px su ogni pagina */
 @media (min-width: 769px) and (max-width: 1180px), (min-width: 769px) and (max-width: 1366px) and (hover: none) {
   .footer {
     margin-top: 2.5rem;
@@ -294,7 +289,6 @@
     gap: 2rem;
   }
 
-  /* sul telefono "Torna su" non c'è: la barra in fondo sparisce tutta, linea compresa */
   .fondo {
     display: none;
   }

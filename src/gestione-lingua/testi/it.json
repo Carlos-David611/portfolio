@@ -76,18 +76,12 @@
   },
   "galleria": {
     "ruolo": "galleria",
-    "istruzioni": "Certificazioni: usa le frecce per scorrere e Invio per aprire il certificato",
+    "istruzioni": "Certificazioni: scorri di lato per sfogliarle, apri un foglio passandoci sopra, toccandolo o con le frecce",
     "posizione": "Certificato {n} di {tot}: {nome}, {ente}",
-    "suggerimento": "Scorri o trascina per esplorare",
-    "apri": "Apri il certificato"
-  },
-  "visore": {
-    "titolo": "Certificato: {nome}",
-    "pagina": "{titolo}, pagina {n} di {tot}",
-    "chiudi": "Chiudi il certificato",
-    "caricamento": "Caricamento del certificato…",
-    "errore": "Non riesco a mostrare il certificato qui.",
-    "apriPdf": "Apri il PDF"
+    "suggerimento": "Scorri di lato · passa sopra o tocca un foglio per aprirlo",
+    "precedenti": "Certificazioni precedenti",
+    "successive": "Altre certificazioni",
+    "chiudi": "Chiudi"
   },
   "contatti": {
     "titolo": "Contatti"

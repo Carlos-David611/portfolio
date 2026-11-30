@@ -269,17 +269,17 @@
   "de": "e1c30b16",
   "es": "defe6f58"
  },
- "galleria.apri": {
-  "it": "9d7a720e",
-  "en": "07039ab4",
-  "de": "20c97fd0",
-  "es": "85d15834"
+ "galleria.chiudi": {
+  "it": "a3be8a9a",
+  "en": "bbfa773e",
+  "de": "44424b18",
+  "es": "4b0816bb"
  },
  "galleria.istruzioni": {
-  "it": "df6b6de7",
-  "en": "f53929fe",
-  "de": "7f23572a",
-  "es": "75d654cf"
+  "it": "e497133e",
+  "en": "7d44af51",
+  "de": "fd399f81",
+  "es": "789ab933"
  },
  "galleria.posizione": {
   "it": "41e63c7c",
@@ -287,17 +287,29 @@
   "de": "ff9c805f",
   "es": "febbf45d"
  },
+ "galleria.precedenti": {
+  "it": "2b095f2d",
+  "en": "5b122dbc",
+  "de": "08f6aaa0",
+  "es": "d53ff161"
+ },
  "galleria.ruolo": {
   "it": "4f4e8be1",
   "en": "5b47b903",
   "de": "1e88ec32",
   "es": "6175499b"
  },
+ "galleria.successive": {
+  "it": "84c3cca3",
+  "en": "b770e752",
+  "de": "aa5f19c4",
+  "es": "769c42c3"
+ },
  "galleria.suggerimento": {
-  "it": "f043bdf5",
-  "en": "a6ae2a7e",
-  "de": "56ec6dda",
-  "es": "26b8d8d9"
+  "it": "7be88334",
+  "en": "afe682fa",
+  "de": "6efc2331",
+  "es": "3817d8e2"
  },
  "home.competenzeEtichetta": {
   "it": "b109e57c",
@@ -586,41 +598,5 @@
   "en": "b318edb8",
   "de": "03670c01",
   "es": "9dd917d9"
- },
- "visore.apriPdf": {
-  "it": "d1ec64c9",
-  "en": "2dad68cf",
-  "de": "f54e6760",
-  "es": "22c49feb"
- },
- "visore.caricamento": {
-  "it": "fb356593",
-  "en": "9ca845c3",
-  "de": "6f53e03d",
-  "es": "42b95748"
- },
- "visore.chiudi": {
-  "it": "483ae6ce",
-  "en": "a8ed8bb2",
-  "de": "99f1c953",
-  "es": "5e986730"
- },
- "visore.errore": {
-  "it": "bdef5001",
-  "en": "b136e13e",
-  "de": "b6de0120",
-  "es": "e9f32135"
- },
- "visore.pagina": {
-  "it": "47a51e8d",
-  "en": "69f345f8",
-  "de": "1c12bf92",
-  "es": "8f0d6dd3"
- },
- "visore.titolo": {
-  "it": "469d3f36",
-  "en": "6381447d",
-  "de": "b0ca2d6d",
-  "es": "75216e94"
  }
 }

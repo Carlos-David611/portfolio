@@ -15,9 +15,6 @@
   box-sizing: border-box;
 }
 
-/* la pagina non scorre mai di lato: se un elemento animato (il badge che oscilla, gli archi
-   dello sfondo, le card che girano) sporge per un istante oltre il bordo, viene tagliato.
-   clip e non hidden: hidden romperebbe la navbar che resta in alto (position: sticky) */
 html,
 body {
   overflow-x: clip;
@@ -57,9 +54,6 @@ article a {
 }
 
 /* ---------- Intestazione della pagina Esperienze ---------- */
-/* il titolo grande di Esperienze e Certificazioni: stessi valori di "Progetti"
-   (.titoloPagina in progetti.module.css). Se ne cambi uno, cambia anche l'altro.
-   Solo lo spazio sotto è minore, perché qui segue il sottotitolo */
 .pagina-titolo {
   margin: 0.25rem 0 0.75rem;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
@@ -67,9 +61,6 @@ article a {
   line-height: 1;
 }
 
-/* intestazione e timeline hanno la stessa larghezza, centrata nella pagina:
-   1080px è la larghezza massima del blocco, più è basso più il contenuto va verso il centro.
-   4rem sono i margini minimi ai lati nelle finestre strette */
 .contenuto {
   --larghezza-esperienze: min(1080px, 100vw - 4rem);
 }
@@ -114,13 +105,10 @@ article a {
   margin: 0 0 2rem;
 }
 
-/* più è alto il numero, più il testo scende:
-   con 11.125rem parte alla stessa altezza della card del badge (dipende dal laccio, Badge.module.css) */
 .home-testo {
   padding-top: 11.125rem;
 }
 
-/* sui tablet più grandi il laccio del badge è 30px più corto (Badge.module.css): il testo sale con lui */
 @media (min-width: 769px) and (max-width: 1366px) and (hover: none) {
   .home-testo {
     padding-top: 9.25rem;
@@ -139,7 +127,6 @@ article a {
   align-self: start;
   display: flex;
   justify-content: flex-start;
-  /* -2rem annulla il padding di .contenuto, -40px porta il laccio dietro la navbar */
   margin-top: calc(-2rem - 40px);
 }
 
@@ -194,11 +181,9 @@ article a {
   position: absolute;
   border-radius: 50%;
   will-change: transform;
-  /* quanto si vede il rosso dello sfondo: da 0 (niente) a 1 (pieno) */
   opacity: 0.4;
 }
 
-/* in animation il primo tempo è la durata: più è basso, più la macchia è veloce */
 .blob-1 {
   width: 50vw;
   height: 50vw;
@@ -255,7 +240,6 @@ article a {
   }
 }
 
-/* in "to" ci sono lo spostamento e la grandezza finale di ogni macchia */
 @keyframes muovi-1 {
   from { transform: translate(0, 0) scale(1); }
   to   { transform: translate(12vw, 9vw) scale(1.15); }
@@ -336,7 +320,6 @@ article a {
   opacity: 0.4;
 }
 
-/* i gradi dicono quanto ruotano le linee: più sono distanti, più ampio è il movimento */
 @keyframes oscilla-1 {
   from { transform: rotate(-20deg); }
   to   { transform: rotate(24deg); }
@@ -379,7 +362,6 @@ article a {
 .grana {
   position: absolute;
   inset: 0;
-  /* senza mix-blend-mode: fonderla con lo sfondo obbligava a ridisegnare tutto lo schermo */
   opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -404,7 +386,6 @@ article a {
   margin: 4rem calc((100% - var(--larghezza-competenze)) / 2);
   padding: clamp(2rem, 5vw, 4rem);
   background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.12), transparent 45%);
-  /* l'inclinazione: più è alto rotateX, più il contenitore sembra coricato */
   transform: perspective(1600px) rotateX(3deg);
   transform-origin: center bottom;
   transition: transform 0.6s ease-out;
@@ -436,7 +417,6 @@ article a {
     transform: perspective(1600px) rotateX(1deg);
   }
 
-  /* sul telefono le sezioni stanno più vicine: 4rem sopra e sotto erano troppi */
   .competenze {
     margin-block: 2.5rem;
   }
@@ -454,10 +434,7 @@ article a {
   }
 }
 
-/* tablet (anche l'iPad grande in orizzontale, che non ha il mouse):
-   sezioni un po' più staccate che sul telefono, ma meno che sul computer */
 @media (min-width: 769px) and (max-width: 1180px), (min-width: 769px) and (max-width: 1366px) and (hover: none) {
-  /* lo stesso ritmo tra tutte le sezioni: circa 55px a occhio */
   .competenze {
     margin-block: 2.6rem;
   }
@@ -618,9 +595,6 @@ article a {
   transform: translateY(-3px);
 }
 
-/* ---------- Prototipi ----------
-   il contenitore è lo stesso di Competenze (classe .competenze):
-   qui c'è solo quello che riguarda il contenuto */
 .prototipi-intestazione {
   display: flex;
   justify-content: space-between;
@@ -643,8 +617,6 @@ article a {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* il video resta dentro i margini del box e con le sue proporzioni (16:9):
-   così non viene ingrandito né tagliato, e non sgrana */
 .prototipi-video {
   display: block;
   width: 100%;
@@ -693,8 +665,6 @@ article a {
   outline-offset: 2px;
 }
 
-/* sul telefono l'interruttore sparisce scrollando in basso e torna scrollando in alto.
-   Lo decide BottoneTema.js; qui ci sono durata e movimento */
 @media (max-width: 768px) {
   .tema-bottone {
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
@@ -738,7 +708,6 @@ article a {
   }
 }
 
-/* l'interruttore resta fuori dalla foto: il pallino scorre dal vero, senza fantasmi */
 .tema-bottone {
   view-transition-name: tema-bottone;
 }
@@ -803,12 +772,6 @@ article a {
   }
 }
 
-/* ==========================================================
-   TEMA GIORNO
-   qui ci sono solo i colori che cambiano rispetto alla notte.
-   Navbar e badge hanno i loro colori del giorno nei propri file
-   (Navbar.module.css e Badge.module.css), le card di Progetti in progetti.module.css
-   ========================================================== */
 :root[data-tema="giorno"] {
   --testo: #111315;
   --grigio: #5a6068;
@@ -821,14 +784,10 @@ article a {
   background: #ffffff;
 }
 
-/* --- sfondo ---
-   bianco puro; le animazioni sono le stesse della notte, nelle tinte del blu navy.
-   .sfondo-badge: lo sfondo dentro il badge, scuro anche di giorno (colori in Badge.module.css) */
 :root[data-tema="giorno"] .sfondo:not(.sfondo-badge *, #navbar-menu *) {
   background: #ffffff;
 }
 
-/* le macchie di luce: opacity dice quanto si vedono */
 :root[data-tema="giorno"] .blob:not(.sfondo-badge *) {
   opacity: 0.55;
   background: radial-gradient(
@@ -861,7 +820,6 @@ article a {
   border-right-color: rgba(17, 19, 21, 0.12);
 }
 
-/* la scritta gigante: l'ultimo numero è la sua forza, più è basso meno si vede */
 :root[data-tema="giorno"] .sfondo-scritta:not(.sfondo-badge *) {
   color: rgba(17, 19, 21, 0.14);
 }

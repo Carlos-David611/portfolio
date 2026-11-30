@@ -36,7 +36,6 @@ export default function CardInclinata({ className, children }) {
     function esci() {
       cancelAnimationFrame(fotogramma);
       fotogramma = 0;
-      // senza le variabili la card torna alla posa di riposo (nel CSS)
       ["--rx", "--ry", "--luce-x", "--luce-y"].forEach((v) => el.style.removeProperty(v));
     }
 

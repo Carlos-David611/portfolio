@@ -1,130 +1,258 @@
 "use client";
 
-// Galleria 3D delle certificazioni (Three.js).
-// Le card scorrono in verticale, separate in profondità: quella scelta si mette di fronte,
-// le vicine si allontanano sopra e sotto con angoli diversi. Scorrendo i fogli si flettono
-// un poco, da fermi tornano piatti e leggibili.
-// Rotella e trascinamento in verticale spostano la galleria; dopo 160ms di pausa si aggancia
-// alla card più vicina. Clic o Invio sulla card di fronte aprono il certificato (VisorePdf).
+// Le certificazioni come fogli di carta appallottolati, uno accanto all'altro.
+// La fila scorre di lato (rotella, trackpad, trascinamento, dito, frecce).
+// Passando sopra un foglio (o toccandolo, o con le frecce) la pallina si apre in un foglio
+// che resta segnato dalle pieghe: il certificato si legge lì.
+// Una luce radente segue il mouse e fa risaltare le pieghe.
+// Un solo disegno WebGL (Three.js) sopra la fila: ogni foglio si mette dove sta la sua casella.
+// Forma della carta, pieghe e luce sono calcolate nello shader: nessuna simulazione.
 
 import { useEffect, useRef, useState } from "react";
-import VisorePdf, { caricaLettore, preparaPdf } from "./VisorePdf";
 import { useLingua } from "@/gestione-lingua/lingua";
 import styles from "@/app/[lingua]/certificazioni/GalleriaCertificazioni.module.css";
 
-// ---------- le misure della specifica ----------
-const LARGHEZZA = 4.492; // la larghezza di una card (unità della scena)
-const SMORZA = 0.047; // quanto in fretta la galleria raggiunge l'obiettivo (a 60 fotogrammi al secondo)
-const AGGANCIO_MS = 160; // dopo quanto tempo senza input si aggancia alla card più vicina
-const DT_MAX = 0.05; // un fotogramma lento non fa saltare l'animazione
-const CULL = 3.2; // le card più lontane di così non si disegnano
-// quanta scena si vede in altezza: più è basso, più le card sono grandi
-const ALTEZZA_VISTA = 5.9;
-// la card di fronte, vista dalla telecamera, è larga circa 4.9: la vista deve essere larga
-// almeno così (più un margine), altrimenti sugli schermi stretti la card verrebbe tagliata
-const LARGHEZZA_MIN_VISTA = 5.25;
-// quanto le card vicine si allontanano da quella scelta. Nella specifica è 7, pensato per card
-// più piccole: con le card grandi, 7 le porterebbe fuori dallo schermo. Più è basso, più sono vicine
-const SPINTA = 6.5;
-// di quanto la card scelta sta sopra il centro della galleria (unità della scena).
-// Negativo = un poco sotto il centro: così sopra c'è posto per la card precedente intera
-const ALZA_CARD = -0.75;
-// lo scorrimento automatico: ogni quanto passa alla card successiva, e quanto aspetta dopo che l'hai usata
-const AUTO_OGNI_MS = 3500;
-const AUTO_PAUSA_MS = 4000;
-// il centro della card scelta, visto dalla telecamera (calcolato con la sua posa finale):
-// la vista si centra lì, così la card di fronte sta al centro della galleria in ogni formato
-const CENTRO_CARD = { x: -0.17, y: 0.49 };
+// quanto dura l'apertura (e la chiusura) di un foglio
+const DURATA_MS = 1300;
+// la pallina rispetto alla sua casella (1 = larga quanto la casella)
+const PALLA = 0.86;
+// il foglio aperto rispetto alla casella: più grande, si allarga sopra le palline vicine
+const FOGLIO = 2.3;
+// quanto si vedono le pieghe sul foglio aperto (più è alto, più si vedono)
+const MEMORIA_PIEGHE = 0.014;
+// la luce quando il mouse non è sulla galleria: dall'alto a sinistra, radente
+const LUCE_FERMA = [-0.5, 0.6, 0.8];
+// le frecce: da quanti px di distanza la fila comincia a scorrere da sola, e a che velocità (px al secondo)
+const RAGGIO_FRECCE = 90;
+const VELOCITA_FRECCE = 520;
 
-const smoothstep = (a, b, x) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-// l'immagine ottimizzata da Next.js (più leggera dell'originale)
-// w = larghezza in pixel: sul telefono basta un'immagine più piccola, che si scarica e si prepara prima
 const urlImmagine = (src, w = 1080) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+const liscia = (x) => x * x * (3 - 2 * x);
+
+// le pieghe: la somma di tante creste lungo linee casuali dà le faccette della carta stropicciata
+const GLSL_COMUNE = `
+uniform float uAcc;
+uniform float uSeme;
+uniform float uProporzione;
+uniform float uRaggio;
+varying vec3 vVista;
+float caso(float n) { return fract(sin(n * 127.1 + uSeme * 311.7) * 43758.5453); }
+float pieghe(vec2 p) {
+  float h = 0.0;
+  for (int i = 0; i < 11; i++) {
+    float f = float(i);
+    float a = caso(f) * 6.2832;
+    vec2 n = vec2(cos(a), sin(a));
+    float o = caso(f + 20.0);
+    float w = 0.5 + caso(f + 40.0);
+    float verso = caso(f + 60.0) > 0.5 ? 1.0 : -1.0;
+    float d = abs(fract(dot(p, n) * 0.6 + o) - 0.5);
+    h += verso * w * (0.3 - min(d, 0.3));
+  }
+  return h;
+}
+`;
+
+// il foglio (largo 2, alto 2 × proporzione): piatto con le pieghe accennate, oppure avvolto a palla.
+// I bordi si chiudono per primi e si aprono per ultimi, come la carta vera
+const GLSL_FORMA = `
+  vec2 q = position.xy;
+  float raggioMax = length(vec2(1.0, uProporzione));
+  float r = length(q) / raggioMax;
+  float t = clamp(uAcc * 1.4 - (1.0 - r) * 0.4, 0.0, 1.0);
+  t = t * t * (3.0 - 2.0 * t);
+  vec3 piatto = vec3(q, (pieghe(q * 2.0) + pieghe(q * 4.5 + 2.0) * 0.4) * ${MEMORIA_PIEGHE});
+  float ang = atan(q.y, q.x) + uSeme;
+  float phi = r * 2.9;
+  vec3 dir = vec3(sin(phi) * cos(ang), sin(phi) * sin(ang), cos(phi));
+  float rughe = pieghe(q * 2.2 + 1.7) * 0.22 + pieghe(q * 5.0 + 4.2) * 0.09;
+  vec3 palla = dir * vec3(0.95, 1.05, 0.95) * uRaggio * (1.0 + rughe);
+  transformed = mix(piatto, palla, t);
+  transformed.z += pieghe(q * 1.6 + 3.1) * 0.08 * sin(3.1416 * t);
+  // aprendosi si stacca verso di te girando appena
+  float giro = 0.45 * uAcc;
+  transformed.xy = mat2(cos(giro), sin(giro), -sin(giro), cos(giro)) * transformed.xy;
+  transformed.z += sin(3.1416 * uAcc) * 0.3;
+`;
+
+// la luce: ogni faccetta confrontata col foglio piatto, così il foglio aperto resta leggibile
+const GLSL_LUCE = `
+  vec3 nf = normalize(cross(dFdx(vVista), dFdy(vVista)));
+  if (nf.z < 0.0) nf = -nf;
+  vec3 L = normalize(uLuce);
+  float s = (dot(nf, L) + 0.25) / (L.z + 0.25);
+  // il retro del foglio è carta bianca, senza stampa
+  if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.92, 0.91, 0.88);
+  diffuseColor.rgb *= clamp(mix(1.0, s, 0.8), 0.42, 1.18);
+`;
+
+// l'ombra sotto ogni foglio: un rettangolo arrotondato sfumato (un ovale per la pallina)
+const OMBRA_VERTEX = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+const OMBRA_FRAGMENT = `
+uniform vec2 uMezza;
+uniform float uAngolo;
+uniform float uSfoca;
+uniform float uAlfa;
+varying vec2 vUv;
+void main() {
+  vec2 p = (vUv - 0.5) * 2.0 * (uMezza + 2.0 * uSfoca);
+  vec2 b = uMezza - uAngolo;
+  float d = length(max(abs(p) - b, 0.0)) - uAngolo;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, (1.0 - smoothstep(-uSfoca, uSfoca, d)) * uAlfa);
+}
+`;
 
 export default function GalleriaCertificazioni({ certificazioni }) {
   const { t } = useLingua();
   const palco = useRef(null);
+  const fila = useRef(null);
   const tela = useRef(null);
-  const [aperta, setAperta] = useState(null);
+  const zone = useRef([]);
   const [senzaWebgl, setSenzaWebgl] = useState(false);
-  const [attuale, setAttuale] = useState(0);
-  // sempre la funzione aggiornata, anche dentro il ciclo di Three.js
-  const apri = useRef(null);
-  apri.current = (indice) => {
-    const cert = certificazioni[indice];
-    preparaPdf(cert.pdf);
-    setAperta(cert);
-  };
+  const [attivo, setAttivo] = useState(null);
+  const attivoRef = useRef(null);
+  const sveglia = useRef(() => {});
+  const ultimoPuntatore = useRef(null);
+  const trascinato = useRef(false);
+  const [lati, setLati] = useState({ prima: false, dopo: false });
+  // il foglio aperto col dito (telefono e tablet): sotto compaiono "Apri" e "Chiudi",
+  // e "indietro" (gesto o tasto del browser) lo richiude
+  const [daDito, setDaDito] = useState(false);
+  const daTastiera = useRef(false);
+  const frecciaPrima = useRef(null);
+  const frecciaDopo = useRef(null);
+  const spinta = useRef(0);
+  const ciclaSpinta = useRef(0);
 
-  // il lettore dei PDF è pesante: si carica appena tocchi la galleria (o ci passi il mouse),
-  // e comunque dopo qualche secondo. Così non rallenta la comparsa della pagina,
-  // ma all'apertura del certificato è già pronto
   useEffect(() => {
-    const elPalco = palco.current;
-    const carica = () => caricaLettore().catch(() => {});
-    const eventi = ["pointerenter", "pointerdown", "focusin"];
-    eventi.forEach((nome) => elPalco.addEventListener(nome, carica, { once: true, passive: true }));
-    const id = setTimeout(carica, 6000);
+    attivoRef.current = attivo;
+    sveglia.current();
+  }, [attivo]);
+
+  useEffect(() => {
+    const elFila = fila.current;
+    function rotella(evento) {
+      if (Math.abs(evento.deltaX) > Math.abs(evento.deltaY)) return;
+      const unita = evento.deltaMode === 1 ? 16 : evento.deltaMode === 2 ? 400 : 1;
+      const delta = evento.deltaY * unita;
+      const fine = elFila.scrollWidth - elFila.clientWidth;
+      if ((delta < 0 && elFila.scrollLeft <= 0) || (delta > 0 && elFila.scrollLeft >= fine - 1)) return;
+      evento.preventDefault();
+      elFila.scrollLeft += delta;
+    }
+
+    let inizio = null;
+    function giu(evento) {
+      ultimoPuntatore.current = evento.pointerType;
+      trascinato.current = false;
+      if (evento.pointerType !== "mouse" || evento.button !== 0) return;
+      inizio = { x: evento.clientX, scroll: elFila.scrollLeft };
+    }
+    function muovi(evento) {
+      if (!inizio) return;
+      const dx = evento.clientX - inizio.x;
+      if (!trascinato.current && Math.abs(dx) < 6) return;
+      if (!trascinato.current) {
+        trascinato.current = true;
+        elFila.setPointerCapture(evento.pointerId);
+        elFila.dataset.trascina = "";
+      }
+      elFila.scrollLeft = inizio.scroll - dx;
+    }
+    function su(evento) {
+      if (!inizio) return;
+      inizio = null;
+      delete elFila.dataset.trascina;
+      if (elFila.hasPointerCapture(evento.pointerId)) elFila.releasePointerCapture(evento.pointerId);
+    }
+
+    function controllaLati() {
+      const fine = elFila.scrollWidth - elFila.clientWidth;
+      const prima = elFila.scrollLeft > 4;
+      const dopo = elFila.scrollLeft < fine - 4;
+      setLati((l) => (l.prima === prima && l.dopo === dopo ? l : { prima, dopo }));
+    }
+    const osservaFila = new ResizeObserver(controllaLati);
+    osservaFila.observe(elFila);
+    controllaLati();
+
+    elFila.addEventListener("scroll", controllaLati, { passive: true });
+    elFila.addEventListener("wheel", rotella, { passive: false });
+    elFila.addEventListener("pointerdown", giu);
+    elFila.addEventListener("pointermove", muovi);
+    elFila.addEventListener("pointerup", su);
+    elFila.addEventListener("pointercancel", su);
     return () => {
-      clearTimeout(id);
-      eventi.forEach((nome) => elPalco.removeEventListener(nome, carica));
+      osservaFila.disconnect();
+      elFila.removeEventListener("scroll", controllaLati);
+      elFila.removeEventListener("wheel", rotella);
+      elFila.removeEventListener("pointerdown", giu);
+      elFila.removeEventListener("pointermove", muovi);
+      elFila.removeEventListener("pointerup", su);
+      elFila.removeEventListener("pointercancel", su);
     };
-  }, []);
+  }, [senzaWebgl]);
 
   useEffect(() => {
     let annullato = false;
     let pulizia = () => {};
 
-    // Three.js si scarica solo qui: non pesa sulle altre pagine
-    import("./three-galleria")
-      .then((THREE) => {
-        if (annullato) return;
-        try {
-          pulizia = avvia(THREE);
-        } catch (errore) {
-          console.error("Galleria 3D non disponibile:", errore);
-          setSenzaWebgl(true);
-        }
-      })
-      .catch(() => !annullato && setSenzaWebgl(true));
+    // la scena 3D si prepara quando il browser è libero: prima compare la pagina nuova, poi la carta
+    const quandoLibero = (fn) =>
+      window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : setTimeout(fn, 120);
+    const attesa = { id: 0 };
+    attesa.id = quandoLibero(() =>
+      import("./three-galleria")
+        .then((THREE) => {
+          if (annullato) return;
+          try {
+            pulizia = avvia(THREE);
+          } catch (errore) {
+            console.error("Galleria 3D non disponibile:", errore);
+            setSenzaWebgl(true);
+          }
+        })
+        .catch(() => !annullato && setSenzaWebgl(true)),
+    );
 
     function avvia(THREE) {
       const elPalco = palco.current;
+      const elFila = fila.current;
       const elTela = tela.current;
-      const N = certificazioni.length;
       const menoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const anteprimaGalleria = new URLSearchParams(window.location.search).has("gallery");
 
-      // ---------- renderer, scena, telecamera ----------
-      const renderer = new THREE.WebGLRenderer({ canvas: elTela, alpha: true, antialias: true, powerPreference: "low-power" });
+      const renderer = new THREE.WebGLRenderer({
+        canvas: elTela,
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      });
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, anteprimaGalleria ? 0.75 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
       const scena = new THREE.Scene();
-      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-      camera.position.set(20, 12.1, 16.6);
-      camera.lookAt(-7, -2.1, 1.3);
+      const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
 
-      const binario = new THREE.Group();
-      binario.position.set(4.3, 2.1, 5.1);
-      binario.rotation.set(-0.0215, 2.2884, 0.2884, "XYZ");
-      scena.add(binario);
-
-      const uniformi = { uVelocita: { value: 0 } };
-      // ImageBitmapLoader: le immagini si decodificano fuori dal thread principale,
-      // così mentre arrivano la pagina non si blocca (soprattutto sul telefono)
+      const luce = { value: [...LUCE_FERMA] };
+      const luceObiettivo = [...LUCE_FERMA];
       const caricatore = new THREE.ImageBitmapLoader();
       caricatore.setOptions({ imageOrientation: "flipY" });
       const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      const carte = [];
-      // la card di fronte occupa circa la larghezza della galleria: l'immagine non serve più grande di così
-      const pixelCard = elPalco.clientWidth * renderer.getPixelRatio();
-      const larghezzaImmagine = pixelCard > 1100 ? 1080 : pixelCard > 700 ? 828 : 640;
+      const geometriaOmbra = new THREE.PlaneGeometry(1, 1);
+      const fogli = [];
+      // i certificati hanno quasi tutti la stessa proporzione: una geometria sola, condivisa
+      const geometrie = new Map();
+
+      const casella = zone.current[0]?.offsetWidth || 260;
+      const pixelFoglio = Math.min(elPalco.clientWidth, casella * FOGLIO) * renderer.getPixelRatio();
+      const larghezzaImmagine = pixelFoglio > 900 ? 1080 : pixelFoglio > 640 ? 828 : 640;
 
       certificazioni.forEach((cert, indice) => {
         caricatore.load(urlImmagine(cert.anteprima, larghezzaImmagine), (immagine) => {
@@ -136,323 +264,210 @@ export default function GalleriaCertificazioni({ certificazioni }) {
           texture.needsUpdate = true;
           texture.colorSpace = THREE.SRGBColorSpace;
           texture.anisotropy = maxAniso;
-          // l'orientamento del binario mostra il retro del piano: si gira la U una volta,
-          // così le scritte si leggono dritte
-          texture.wrapS = THREE.RepeatWrapping;
-          texture.repeat.x = -1;
-          texture.offset.x = 1;
-          const proporzione = texture.image.width / texture.image.height || 1.4;
-          const geometria = new THREE.PlaneGeometry(LARGHEZZA, LARGHEZZA / proporzione, 12, 32);
+          const proporzione = immagine.height / immagine.width || 0.7;
+
+          const chiave = proporzione.toFixed(2);
+          if (!geometrie.has(chiave)) {
+            geometrie.set(chiave, new THREE.PlaneGeometry(2, 2 * proporzione, 120, Math.round(120 * proporzione)));
+          }
+          const geometria = geometrie.get(chiave);
           const materiale = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+          const acc = { value: 1 };
+          const raggio = { value: 0.4 };
           materiale.onBeforeCompile = (shader) => {
-            shader.uniforms.uVelocita = uniformi.uVelocita;
-            shader.vertexShader = "uniform float uVelocita;\n" + shader.vertexShader.replace(
-              "#include <begin_vertex>",
-              "#include <begin_vertex>\n  transformed.z += -sin(uv.y * 2.0) * 0.4 * clamp(uVelocita * 2.0, -2.0, 2.0) * 2.25;"
-            );
+            Object.assign(shader.uniforms, {
+              uAcc: acc,
+              uRaggio: raggio,
+              uLuce: luce,
+              uSeme: { value: 0.5 },
+              uProporzione: { value: proporzione },
+            });
+            shader.vertexShader =
+              GLSL_COMUNE +
+              shader.vertexShader
+                .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + GLSL_FORMA)
+                .replace("#include <project_vertex>", "#include <project_vertex>\n  vVista = mvPosition.xyz;");
+            shader.fragmentShader =
+              "uniform vec3 uLuce;\nvarying vec3 vVista;\n" +
+              shader.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + GLSL_LUCE);
           };
           const mesh = new THREE.Mesh(geometria, materiale);
-          mesh.matrixAutoUpdate = false;
-          mesh.userData.indice = indice;
-          binario.add(mesh);
-          carte.push({ mesh, geometria, materiale, texture });
+
+          const ombra = {
+            uMezza: { value: [1, 1] },
+            uAngolo: { value: 1 },
+            uSfoca: { value: 20 },
+            uAlfa: { value: 0.5 },
+          };
+          const materialeOmbra = new THREE.ShaderMaterial({
+            uniforms: ombra,
+            vertexShader: OMBRA_VERTEX,
+            fragmentShader: OMBRA_FRAGMENT,
+            transparent: true,
+            depthWrite: false,
+          });
+          const meshOmbra = new THREE.Mesh(geometriaOmbra, materialeOmbra);
+          meshOmbra.renderOrder = -1;
+
+          scena.add(meshOmbra, mesh);
+          fogli.push({
+            indice,
+            mesh,
+            meshOmbra,
+            ombra,
+            geometria,
+            materiale,
+            materialeOmbra,
+            texture,
+            acc,
+            raggio,
+            proporzione,
+            p: 1,
+          });
           sporco = true;
           avviaCiclo();
         });
       });
 
-      // ---------- stato del movimento ----------
-      let fase = 0;
-      let obiettivo = 0;
-      let fasePrecedente = 0;
-      let ultimoInput = 0;
-      let timerAggancio = 0;
-      let sporco = true;
-      let scelta = 0;
-      let fotogramma = 0;
-      let tempoPrecedente = 0;
-      let visibile = true;
-      let sopraIlMouse = false;
-      let puntatore = null;
+      let larghezza = 1;
+      let altezza = 1;
+      function metti(foglio) {
+        const zona = zone.current[foglio.indice];
+        if (!zona) return;
+        // le misure sono quelle della tela, che sborda sopra e sotto la galleria
+        const rP = elTela.getBoundingClientRect();
+        const rZ = zona.getBoundingClientRect();
+        const cx = rZ.left + rZ.width / 2 - rP.left;
+        const cy = rZ.top + rZ.height / 2 - rP.top;
+        const k = foglio.acc.value;
 
-      const relativo = (indice) => {
-        const r = fase - indice;
-        return ((((r + N / 2) % N) + N) % N) - N / 2;
-      };
-      const indiceScelto = () => (((Math.round(fase) % N) + N) % N);
+        const s = Math.min(larghezza * 0.45, (rZ.width * FOGLIO) / 2, (altezza - 40) / 2 / foglio.proporzione);
+        foglio.raggio.value = (PALLA * rZ.width) / 2 / 1.12 / s;
+        const margine = Math.max(12, larghezza * 0.05);
+        const xAperto = Math.min(Math.max(cx, s + margine), larghezza - s - margine);
+        const x = xAperto + (cx - xAperto) * k;
+        const y = altezza / 2 + (cy - altezza / 2) * k;
+        foglio.mesh.visible = foglio.meshOmbra.visible = x > -s * 1.2 && x < larghezza + s * 1.2;
+        foglio.mesh.position.set(x, -y, (1 - k) * 1500);
+        foglio.mesh.scale.setScalar(s);
 
-      function aggancia() {
-        clearTimeout(timerAggancio);
-        timerAggancio = setTimeout(() => {
-          obiettivo = Math.round(obiettivo);
-          avviaCiclo();
-        }, AGGANCIO_MS);
+        const r = foglio.raggio.value * s;
+        const ko = Math.min(1, k * 1.6);
+        const mezzaX = r * 0.86 + (s - r * 0.86) * (1 - ko);
+        const mezzaY = r * 1.12 + (s * foglio.proporzione - r * 1.12) * (1 - ko);
+        const sfoca = 22 - 8 * (1 - ko);
+        foglio.ombra.uMezza.value = [mezzaX, mezzaY];
+        foglio.ombra.uAngolo.value = Math.min(mezzaX, mezzaY) * ko + 4 * (1 - ko);
+        foglio.ombra.uSfoca.value = sfoca;
+        foglio.ombra.uAlfa.value = 0.55 - 0.15 * (1 - ko);
+        foglio.meshOmbra.scale.set(2 * (mezzaX + 2 * sfoca), 2 * (mezzaY + 2 * sfoca), 1);
+        foglio.meshOmbra.position.set(x + r * 0.18 + 6, -y - r * 0.28 - 8, (1 - k) * 1500 - r * 1.4 - 2);
       }
 
-      function spingi(delta) {
-        obiettivo += delta;
-        ultimoInput = performance.now();
-        aggancia();
-        avviaCiclo();
-      }
-
-      // ---------- la posa di ogni card ----------
-      const mTrasla = new THREE.Matrix4();
-      const mPerno = new THREE.Matrix4();
-      const mPernoInv = new THREE.Matrix4().makeTranslation(-LARGHEZZA / 2, 0, 0);
-      const mRx = new THREE.Matrix4();
-      const mRy = new THREE.Matrix4();
-      const mRz = new THREE.Matrix4();
-      const mGiro = new THREE.Matrix4().makeRotationY(Math.PI / 2);
-      mPerno.makeTranslation(LARGHEZZA / 2, 0, 0);
-
-      function posa(carta) {
-        const rel = relativo(carta.mesh.userData.indice);
-        const d = Math.abs(rel);
-        carta.mesh.visible = d <= CULL;
-        if (!carta.mesh.visible) return;
-        const spinta = rel + Math.sign(rel) * SPINTA * smoothstep(0.1, 0.9, d);
-        const peso = smoothstep(0, 1, 1 - smoothstep(0, 0.8, d));
-        mRx.makeRotationX(-0.06681 * peso);
-        mRy.makeRotationY(0.36331 * peso);
-        mRz.makeRotationZ(-0.51318 * peso);
-        // posizione sul binario, poi il giro attorno al perno (Rx·Ry·Rz), poi il piano girato di 90°
-        carta.mesh.matrix
-          .copy(mTrasla.makeTranslation(spinta, 0, -LARGHEZZA / 2 - 1))
-          .multiply(mPerno)
-          .multiply(mRx)
-          .multiply(mRy)
-          .multiply(mRz)
-          .multiply(mPernoInv)
-          .multiply(mGiro);
-        carta.mesh.matrixWorldNeedsUpdate = true;
-      }
-
-      // ---------- grandezza della vista ----------
       function ridimensiona() {
-        const l = elPalco.clientWidth;
-        const a = elPalco.clientHeight;
-        if (!l || !a) return;
-        renderer.setSize(l, a, false);
-        // sugli schermi grandi la galleria sale accanto al titolo (padding in alto, vedi il CSS):
-        // quella striscia si aggiunge sopra, card e misure si calcolano sulla parte sotto
-        const sopra = parseFloat(getComputedStyle(elPalco).paddingTop) || 0;
-        const utile = a - sopra;
-        const altezza = Math.max(ALTEZZA_VISTA, LARGHEZZA_MIN_VISTA / (l / utile));
-        const unitaPerPx = altezza / utile;
-        const mezzaL = (l / 2) * unitaPerPx;
-        const centroY = CENTRO_CARD.y - ALZA_CARD;
-        camera.left = CENTRO_CARD.x - mezzaL;
-        camera.right = CENTRO_CARD.x + mezzaL;
-        camera.top = centroY + altezza / 2 + sopra * unitaPerPx;
-        camera.bottom = centroY - altezza / 2;
+        larghezza = elTela.clientWidth || 1;
+        altezza = elTela.clientHeight || 1;
+        renderer.setSize(larghezza, altezza, false);
+        camera.left = 0;
+        camera.right = larghezza;
+        camera.top = 0;
+        camera.bottom = -altezza;
         camera.updateProjectionMatrix();
         sporco = true;
         avviaCiclo();
       }
-      const osservaGrandezza = new ResizeObserver(ridimensiona);
-      osservaGrandezza.observe(elPalco);
-      ridimensiona();
 
-      // ---------- un solo ciclo di animazione ----------
+      let sporco = true;
+      let fotogramma = 0;
+      let tempoPrecedente = 0;
+      let visibile = true;
 
       function ciclo(ora) {
         fotogramma = 0;
         if (!visibile || document.hidden) return;
-        const dt = Math.min((ora - (tempoPrecedente || ora)) / 1000, DT_MAX) || 1 / 60;
+        const dt = Math.min((ora - (tempoPrecedente || ora)) / 1000, 0.05) || 1 / 60;
         tempoPrecedente = ora;
+        let anima = false;
 
-        const k = 1 - Math.pow(1 - SMORZA, dt * 60);
-        fase += (obiettivo - fase) * k;
-        if (Math.abs(obiettivo - fase) < 1e-4) fase = obiettivo;
+        for (const f of fogli) {
+          const obiettivo = attivoRef.current === f.indice ? 0 : 1;
+          if (f.p !== obiettivo) {
+            const passo = menoMovimento.matches ? 1 : (dt * 1000) / DURATA_MS;
+            f.p = obiettivo > f.p ? Math.min(obiettivo, f.p + passo) : Math.max(obiettivo, f.p - passo);
+            f.acc.value = liscia(f.p);
+            anima = true;
+          }
+        }
 
-        const velocita = menoMovimento.matches ? 0 : (fase - fasePrecedente) / dt / 6;
-        const ferma = fase === obiettivo;
-        uniformi.uVelocita.value = ferma ? 0 : velocita;
-        const cambiata = fase !== fasePrecedente;
-        fasePrecedente = fase;
+        let distanza = 0;
+        for (let i = 0; i < 3; i++) {
+          luce.value[i] += (luceObiettivo[i] - luce.value[i]) * Math.min(1, dt * 8);
+          distanza += Math.abs(luceObiettivo[i] - luce.value[i]);
+        }
+        if (distanza > 0.002) anima = true;
 
-        if (cambiata || sporco) {
-          for (const carta of carte) posa(carta);
+        if (anima || sporco) {
+          for (const f of fogli) metti(f);
           renderer.render(scena, camera);
           sporco = false;
         }
-
-        const s = indiceScelto();
-        if (s !== scelta) {
-          scelta = s;
-          setAttuale(s);
-        }
-
-        if (!ferma || sporco) fotogramma = requestAnimationFrame(ciclo);
+        if (anima) fotogramma = requestAnimationFrame(ciclo);
         else tempoPrecedente = 0;
       }
 
       function avviaCiclo() {
         if (!fotogramma && visibile && !document.hidden) fotogramma = requestAnimationFrame(ciclo);
       }
+      sveglia.current = () => {
+        sporco = true;
+        avviaCiclo();
+      };
+
+      const osservaGrandezza = new ResizeObserver(ridimensiona);
+      osservaGrandezza.observe(elTela);
+      ridimensiona();
 
       const osservaVista = new IntersectionObserver(([voce]) => {
         visibile = voce.isIntersecting;
-        if (visibile) {
-          sporco = true;
-          avviaCiclo();
-        }
+        if (visibile) sveglia.current();
       });
       osservaVista.observe(elPalco);
-      const cambioScheda = () => {
-        if (!document.hidden) {
-          sporco = true;
-          avviaCiclo();
-        }
-      };
+      const cambioScheda = () => !document.hidden && sveglia.current();
       document.addEventListener("visibilitychange", cambioScheda);
+      const scorre = () => sveglia.current();
+      elFila.addEventListener("scroll", scorre, { passive: true });
 
-      // ---------- scorrimento automatico ----------
-      // ogni 3,5 secondi la card successiva. Si mette in pausa mentre la usi, col mouse sopra,
-      // con un certificato aperto, fuori dallo schermo; mai per chi riduce i movimenti
-      const timerAuto = setInterval(() => {
-        const inPausa =
-          menoMovimento.matches ||
-          !visibile ||
-          document.hidden ||
-          sopraIlMouse ||
-          puntatore !== null ||
-          document.querySelector("dialog[open]") ||
-          performance.now() - ultimoInput < AUTO_PAUSA_MS;
-        if (inPausa) return;
-        obiettivo = Math.round(obiettivo) + 1;
+      function muoviLuce(evento) {
+        if (evento.pointerType !== "mouse") return;
+        const r = elPalco.getBoundingClientRect();
+        const x = ((evento.clientX - r.left) / r.width) * 2 - 1;
+        const y = -(((evento.clientY - r.top) / r.height) * 2 - 1);
+        luceObiettivo.splice(0, 3, x * 1.1, y * 1.1, 0.7);
         avviaCiclo();
-      }, AUTO_OGNI_MS);
-      const entra = (evento) => {
-        if (evento.pointerType === "mouse") sopraIlMouse = true;
-      };
-      const esce = () => {
-        sopraIlMouse = false;
-      };
-
-      // ---------- input ----------
-      // rotella e trackpad: continui, con gli scatti limitati
-      function rotella(evento) {
-        evento.preventDefault();
-        const unita = evento.deltaMode === 1 ? 16 : evento.deltaMode === 2 ? 400 : 1;
-        const delta = Math.max(-120, Math.min(120, evento.deltaY * unita));
-        // uno scatto della rotella del mouse (~100px) = circa una card; il trackpad scorre continuo
-        spingi(delta * 0.0085);
       }
-
-      let ultimoY = 0;
-      let spostato = 0;
-      const raggio = new THREE.Raycaster();
-      const punto = new THREE.Vector2();
-
-      function cartaSotto(evento) {
-        const r = elTela.getBoundingClientRect();
-        punto.set(((evento.clientX - r.left) / r.width) * 2 - 1, -((evento.clientY - r.top) / r.height) * 2 + 1);
-        raggio.setFromCamera(punto, camera);
-        const colpo = raggio.intersectObjects(carte.map((c) => c.mesh).filter((m) => m.visible), false)[0];
-        return colpo ? colpo.object.userData.indice : null;
+      function luceFerma() {
+        luceObiettivo.splice(0, 3, ...LUCE_FERMA);
+        avviaCiclo();
       }
+      elPalco.addEventListener("pointermove", muoviLuce);
+      elPalco.addEventListener("pointerleave", luceFerma);
 
-      function giu(evento) {
-        if (evento.button > 0) return;
-        puntatore = evento.pointerId;
-        ultimoY = evento.clientY;
-        spostato = 0;
-        elTela.setPointerCapture(evento.pointerId);
-        clearTimeout(timerAggancio);
-        preparaPdf(certificazioni[indiceScelto()].pdf);
-      }
-
-      function muovi(evento) {
-        if (evento.pointerId === puntatore) {
-          const dy = evento.clientY - ultimoY;
-          ultimoY = evento.clientY;
-          spostato += Math.abs(dy);
-          // una card ogni ~22% dell'altezza della galleria; verso l'alto = card successiva
-          spingi(-dy / (elPalco.clientHeight * 0.22));
-          return;
-        }
-        if (evento.pointerType === "mouse") {
-          const sotto = cartaSotto(evento);
-          const apribile = sotto !== null && sotto === indiceScelto() && fase === obiettivo;
-          elTela.style.cursor = apribile ? "pointer" : "grab";
-          if (apribile) preparaPdf(certificazioni[sotto].pdf);
-        }
-      }
-
-      function su(evento) {
-        if (evento.pointerId !== puntatore) return;
-        puntatore = null;
-        if (elTela.hasPointerCapture(evento.pointerId)) elTela.releasePointerCapture(evento.pointerId);
-        if (spostato < 6) {
-          const sotto = cartaSotto(evento);
-          if (sotto !== null && sotto === indiceScelto()) apri.current(sotto);
-        }
-        aggancia();
-      }
-
-      function annulla(evento) {
-        if (evento.pointerId !== puntatore) return;
-        puntatore = null;
-        aggancia();
-      }
-
-      function tasto(evento) {
-        const verso = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[evento.key];
-        if (verso) {
-          evento.preventDefault();
-          obiettivo = Math.round(obiettivo) + verso;
-          ultimoInput = performance.now();
-          clearTimeout(timerAggancio);
-          avviaCiclo();
-        } else if (evento.key === "Home") {
-          evento.preventDefault();
-          obiettivo = Math.round(obiettivo / N) * N;
-          ultimoInput = performance.now();
-          avviaCiclo();
-        } else if (evento.key === "Enter" || evento.key === " ") {
-          evento.preventDefault();
-          apri.current(indiceScelto());
-        }
-      }
-
-      const alFocus = () => preparaPdf(certificazioni[indiceScelto()].pdf);
-
-      elPalco.addEventListener("wheel", rotella, { passive: false });
-      elPalco.addEventListener("pointerenter", entra);
-      elPalco.addEventListener("pointerleave", esce);
-      elTela.addEventListener("pointerdown", giu);
-      elTela.addEventListener("pointermove", muovi);
-      elTela.addEventListener("pointerup", su);
-      elTela.addEventListener("pointercancel", annulla);
-      elTela.addEventListener("lostpointercapture", annulla);
-      elPalco.addEventListener("keydown", tasto);
-      elPalco.addEventListener("focus", alFocus);
-
-      // ---------- pulizia ----------
       return () => {
         cancelAnimationFrame(fotogramma);
-        clearTimeout(timerAggancio);
-        clearInterval(timerAuto);
-        elPalco.removeEventListener("pointerenter", entra);
-        elPalco.removeEventListener("pointerleave", esce);
+        sveglia.current = () => {};
         osservaGrandezza.disconnect();
         osservaVista.disconnect();
         document.removeEventListener("visibilitychange", cambioScheda);
-        elPalco.removeEventListener("wheel", rotella);
-        elTela.removeEventListener("pointerdown", giu);
-        elTela.removeEventListener("pointermove", muovi);
-        elTela.removeEventListener("pointerup", su);
-        elTela.removeEventListener("pointercancel", annulla);
-        elTela.removeEventListener("lostpointercapture", annulla);
-        elPalco.removeEventListener("keydown", tasto);
-        elPalco.removeEventListener("focus", alFocus);
-        for (const c of carte) {
-          c.geometria.dispose();
-          c.materiale.dispose();
-          c.texture.dispose();
-          c.texture.image?.close?.();
+        elFila.removeEventListener("scroll", scorre);
+        elPalco.removeEventListener("pointermove", muoviLuce);
+        elPalco.removeEventListener("pointerleave", luceFerma);
+        geometriaOmbra.dispose();
+        geometrie.forEach((g) => g.dispose());
+        for (const f of fogli) {
+          f.materiale.dispose();
+          f.materialeOmbra.dispose();
+          f.texture.dispose();
+          f.texture.image?.close?.();
         }
         renderer.dispose();
       };
@@ -460,48 +475,219 @@ export default function GalleriaCertificazioni({ certificazioni }) {
 
     return () => {
       annullato = true;
+      (window.cancelIdleCallback ?? clearTimeout)(attesa.id);
       pulizia();
     };
   }, [certificazioni]);
 
-  const cert = certificazioni[attuale];
+  function apriFoglioDito(indice) {
+    // il primo foglio aperto aggiunge una voce alla cronologia; cambiando foglio la si aggiorna soltanto
+    const stato = { ...history.state, foglioDito: indice };
+    if (history.state?.foglioDito != null) history.replaceState(stato, "");
+    else history.pushState(stato, "");
+    setDaDito(true);
+    setAttivo(indice);
+  }
+
+  function chiudiFoglioDito() {
+    if (history.state?.foglioDito != null) history.back();
+    else {
+      setDaDito(false);
+      setAttivo(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!daDito) return;
+    const indietro = () => {
+      if (history.state?.foglioDito != null) return;
+      setDaDito(false);
+      setAttivo(null);
+    };
+    window.addEventListener("popstate", indietro);
+    return () => window.removeEventListener("popstate", indietro);
+  }, [daDito]);
+
+  // col dito un tocco apre il foglio, un secondo tocco lo richiude (col mouse si apre passandoci sopra)
+  function clic(indice) {
+    if (trascinato.current) return;
+    const dito = ultimoPuntatore.current && ultimoPuntatore.current !== "mouse";
+    ultimoPuntatore.current = null;
+    if (!dito || senzaWebgl) return;
+    if (attivo === indice && daDito) chiudiFoglioDito();
+    else apriFoglioDito(indice);
+  }
+
+  // col dito, un tocco fuori dai fogli e dai pulsanti richiude il foglio aperto
+  function toccoFuori(evento) {
+    if (daDito && attivo !== null && !evento.target.closest("button")) chiudiFoglioDito();
+  }
+
+  function tasto(evento, indice) {
+    const verso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[evento.key];
+    if (!verso) return;
+    evento.preventDefault();
+    const prossimo = fila.current.querySelectorAll("button")[indice + verso];
+    prossimo?.focus({ preventScroll: true });
+    prossimo?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+
+  function scorriDaSola() {
+    let precedente = 0;
+    const passo = (ora) => {
+      const elFila = fila.current;
+      const dt = precedente ? Math.min((ora - precedente) / 1000, 0.05) : 0;
+      precedente = ora;
+      const fine = elFila.scrollWidth - elFila.clientWidth;
+      const arrivata =
+        (spinta.current < 0 && elFila.scrollLeft <= 0) || (spinta.current > 0 && elFila.scrollLeft >= fine - 1);
+      if (!spinta.current || arrivata) {
+        ciclaSpinta.current = 0;
+        delete elFila.dataset.scorre;
+        return;
+      }
+      elFila.dataset.scorre = "";
+      elFila.scrollLeft += spinta.current * VELOCITA_FRECCE * dt;
+      ciclaSpinta.current = requestAnimationFrame(passo);
+    };
+    if (!ciclaSpinta.current) ciclaSpinta.current = requestAnimationFrame(passo);
+  }
+
+  function vicinoAlleFrecce(evento) {
+    if (evento.pointerType !== "mouse") return;
+    let nuova = 0;
+    for (const [el, verso] of [
+      [frecciaPrima.current, -1],
+      [frecciaDopo.current, 1],
+    ]) {
+      if (!el || !("vista" in el.dataset)) continue;
+      const r = el.getBoundingClientRect();
+      const dx = Math.max(r.left - evento.clientX, 0, evento.clientX - r.right);
+      const dy = Math.max(r.top - evento.clientY, 0, evento.clientY - r.bottom);
+      const vicino = Math.max(0, 1 - Math.hypot(dx, dy) / RAGGIO_FRECCE);
+      if (vicino > 0) nuova = verso * (0.3 + 0.7 * vicino);
+    }
+    spinta.current = nuova;
+    if (nuova) {
+      setAttivo((a) => (a === null ? a : null));
+      scorriDaSola();
+    }
+  }
+
+  function lontanoDalleFrecce() {
+    spinta.current = 0;
+  }
+
+  useEffect(() => () => cancelAnimationFrame(ciclaSpinta.current), []);
+
+  function sposta(verso) {
+    const elFila = fila.current;
+    const casella = elFila.querySelector("li")?.offsetWidth || 240;
+    const passo = Math.min(casella * 2, elFila.clientWidth * 0.8);
+    const comportamento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    elFila.scrollBy({ left: verso * passo, behavior: comportamento });
+  }
 
   return (
     <>
-      {senzaWebgl ? (
-        <ul className={styles.elenco}>
+      <section
+        ref={palco}
+        className={styles.palco}
+        onPointerMove={vicinoAlleFrecce}
+        onClick={toccoFuori}
+        onPointerLeave={lontanoDalleFrecce}
+        data-senza-webgl={senzaWebgl ? "" : undefined}
+        aria-roledescription={t("galleria.ruolo")}
+        aria-label={t("galleria.istruzioni")}
+      >
+        {!senzaWebgl && <canvas ref={tela} className={styles.tela} aria-hidden="true" />}
+
+        <ul
+          ref={fila}
+          className={styles.fila}
+          style={{ "--quante": certificazioni.length }}
+          onPointerLeave={(e) => e.pointerType === "mouse" && !daDito && setAttivo(null)}
+        >
           {certificazioni.map((c, i) => (
-            <li key={c.pdf}>
-              <button type="button" className={styles.voce} onClick={() => apri.current(i)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={urlImmagine(c.anteprima)} alt={`${c.nome}, ${c.ente}`} loading="lazy" />
-                <span className={styles.srOnly}>{t("galleria.apri")}</span>
+            <li key={c.pdf} className={styles.casella} data-attivo={attivo === i ? "" : undefined}>
+              <button
+                type="button"
+                className={styles.voce}
+                onPointerEnter={(e) => e.pointerType === "mouse" && !spinta.current && !daDito && setAttivo(i)}
+                onFocus={(e) => {
+                  // solo il focus da tastiera apre il foglio: sul telefono il tocco dà il focus prima del clic
+                  if (!e.currentTarget.matches(":focus-visible")) return;
+                  daTastiera.current = true;
+                  setAttivo(i);
+                }}
+                onBlur={() => {
+                  if (!daTastiera.current) return;
+                  daTastiera.current = false;
+                  setAttivo((a) => (a === i ? null : a));
+                }}
+                onClick={() => clic(i)}
+                onKeyDown={(e) => tasto(e, i)}
+                aria-label={t("galleria.posizione", { n: i + 1, tot: certificazioni.length, nome: c.nome, ente: c.ente })}
+              >
+                <span
+                  ref={(nodo) => {
+                    zone.current[i] = nodo;
+                  }}
+                  className={styles.zona}
+                >
+                  {senzaWebgl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={urlImmagine(c.anteprima, 640)} alt="" loading="lazy" />
+                  )}
+                </span>
+                <span className={styles.didascalia} aria-hidden="true">
+                  <strong>{c.nome}</strong>
+                  {c.ente}
+                </span>
               </button>
             </li>
           ))}
         </ul>
-      ) : (
-        <section
-          ref={palco}
-          className={styles.palco}
-          tabIndex={0}
-          aria-roledescription={t("galleria.ruolo")}
-          aria-label={t("galleria.istruzioni")}
+
+        <button
+          ref={frecciaPrima}
+          type="button"
+          className={`${styles.freccia} ${styles.frecciaPrima} vetro-neon`}
+          data-vista={lati.prima && !(daDito && attivo !== null) ? "" : undefined}
+          onClick={() => sposta(-1)}
+          aria-label={t("galleria.precedenti")}
+          tabIndex={-1}
         >
-          <canvas ref={tela} className={styles.tela} aria-hidden="true" />
-          <p className={styles.srOnly} aria-live="polite">
-            {t("galleria.posizione", {
-              n: attuale + 1,
-              tot: certificazioni.length,
-              nome: cert.nome,
-              ente: cert.ente,
-            })}
-          </p>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <button
+          ref={frecciaDopo}
+          type="button"
+          className={`${styles.freccia} ${styles.frecciaDopo} vetro-neon`}
+          data-vista={lati.dopo && !(daDito && attivo !== null) ? "" : undefined}
+          onClick={() => sposta(1)}
+          aria-label={t("galleria.successive")}
+          tabIndex={-1}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        {daDito && attivo !== null ? (
+          <div className={styles.azioni}>
+            <button type="button" className={`${styles.azione} vetro-neon`} onClick={chiudiFoglioDito}>
+              {t("galleria.chiudi")}
+            </button>
+          </div>
+        ) : (
           <p className={styles.suggerimento} aria-hidden="true">
             {t("galleria.suggerimento")}
           </p>
-        </section>
-      )}
+        )}
+      </section>
 
       <ul className={styles.srOnly}>
         {certificazioni.map((c) => (
@@ -511,7 +697,6 @@ export default function GalleriaCertificazioni({ certificazioni }) {
         ))}
       </ul>
 
-      <VisorePdf cert={aperta} alChiudere={() => setAperta(null)} />
     </>
   );
 }

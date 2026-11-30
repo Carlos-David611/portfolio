@@ -49,7 +49,6 @@
   outline-offset: 2px;
 }
 
-/* quasi pieno: dentro la navbar, che è già vetro, una seconda sfocatura non si vedrebbe */
 .elenco {
   position: absolute;
   top: calc(100% + 10px);

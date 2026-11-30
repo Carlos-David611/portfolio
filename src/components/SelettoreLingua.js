@@ -34,7 +34,6 @@ export default function SelettoreLingua() {
     };
   }, [aperto]);
 
-  // la scelta si ricorda: tornando sull'indirizzo italiano si apre questa lingua (script in layout.js)
   function ricorda(codice) {
     try {
       localStorage.setItem("lingua", codice);
@@ -73,7 +72,6 @@ export default function SelettoreLingua() {
               href={percorso(l.codice, pagina)}
               hrefLang={l.codice}
               lang={l.codice}
-              // le altre lingue si scaricano appena apri il menu: al clic sono già pronte
               prefetch={aperto}
               scroll={false}
               className={styles.voce}

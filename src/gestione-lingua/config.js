@@ -16,7 +16,6 @@ export const SITO = "https://carlos-david-portfolio.vercel.app";
 
 export const linguaValida = (codice) => LINGUE.some((l) => l.codice === codice);
 
-// percorso("en", "progetti") → "/en/progetti"; percorso("it", "") → "/"
 export function percorso(lingua, pagina = "") {
   const pezzi = [lingua === LINGUA_BASE ? "" : lingua, pagina].filter(Boolean);
   return "/" + pezzi.join("/");

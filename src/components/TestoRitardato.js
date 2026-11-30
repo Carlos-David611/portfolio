@@ -14,8 +14,6 @@ export default function TestoRitardato({ className, children }) {
   const testo = useRef(null);
 
   useEffect(() => {
-    // tenuti qui perché, cambiando pagina, i ref diventano null prima che
-    // l'animazione venga fermata
     const box = contenitore.current;
     const elemento = testo.current;
 

@@ -22,8 +22,6 @@ export default function BottoneTema() {
         setNascosto(false);
         ultimo = y;
       } else if (altezza !== altezzaPagina) {
-        // la pagina si è allungata o accorciata (es. cambiando esperienza nella timeline):
-        // lo scroll l'ha spostato il browser, non la persona, quindi il bottone non cambia
         ultimo = y;
       } else if (Math.abs(y - ultimo) > SOGLIA) {
         setNascosto(y > ultimo);

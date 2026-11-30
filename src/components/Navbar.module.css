@@ -130,10 +130,8 @@
   grid-row: 1;
 }
 
-/* il contenitore a destra: pulsante giorno/notte + burger */
 .azioni {
   position: relative;
-  /* il menu delle lingue si apre sopra le voci */
   z-index: 3;
   grid-column: 3;
   grid-row: 1;
@@ -220,15 +218,11 @@
     transform: translateY(-7px) rotate(-45deg);
   }
 
-  /* ---------- Il menu: un pannello di vetro che si apre come quello del sito Apple ----------
-     Si srotola dall'alto fino quasi in fondo allo schermo (clip-path), dentro scorre lo sfondo
-     animato della home, e le voci scendono una dopo l'altra */
   .links {
     position: absolute;
     top: calc(100% + 10px);
     left: 0;
     right: 0;
-    /* quasi tutto lo schermo sotto la navbar: 90px = navbar + margini */
     height: calc(100dvh - 90px);
     max-height: 620px;
     flex-direction: column;
@@ -279,8 +273,6 @@
     background: linear-gradient(170deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 30%, transparent 50%);
   }
 
-  /* lo sfondo animato della home dentro il menu, come nel badge. Senza il suo fondo scuro:
-     restano blob, archi e scritta che si muovono sotto il vetro */
   .fondoMenu {
     position: absolute;
     inset: 0;
@@ -302,7 +294,6 @@
     display: none;
   }
 
-  /* a menu chiuso l'animazione dentro è ferma: non si vede, e non pesa */
   .links:not(.aperto) .fondoMenu :global(:is(.blob, .arco)) {
     animation-play-state: paused;
   }
@@ -311,8 +302,6 @@
     opacity: 0.55;
   }
 
-  /* le voci: grandi e in grassetto come nel menu Apple, sopra lo sfondo.
-     .links.links: più forte delle regole del vetro (vetro-neon.css), che hanno un'altra transizione */
   .links.links a {
     position: relative;
     z-index: 2;
@@ -337,8 +326,6 @@
     transition-delay: calc(var(--posizione) * 50ms + 180ms);
   }
 
-  /* toccata: ogni lettera gira su se stessa in verticale, una dopo l'altra come un'onda.
-     La pagina si apre subito dietro; il menu si chiude alla fine dell'ultima lettera (180ms + 5ms a lettera, come in Navbar.js) */
   .links.aperto a[data-gira] .lettera {
     animation: lettera-gira 0.18s cubic-bezier(0.45, 0.05, 0.25, 1) both;
     animation-delay: calc(var(--i) * 5ms);
@@ -354,8 +341,6 @@
   }
 }
 
-/* tablet in verticale: il pannello è largo, le voci tutte a sinistra lasciavano un gran vuoto.
-   Qui stanno al centro del pannello, in orizzontale e in verticale */
 @media (min-width: 540px) and (max-width: 768px) {
   .links {
     justify-content: center;
@@ -386,8 +371,6 @@
   }
 }
 
-/* ---------- Tema giorno ----------
-   :global serve perché data-tema sta su <html>, fuori da questo modulo */
 :global(:root[data-tema="giorno"]) .navbar {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(244, 245, 246, 0.6));
   /* la sfocatura: più è bassa, più si legge cosa passa sotto (la riga -webkit- deve restare prima) */
@@ -416,7 +399,6 @@
 :global(:root[data-tema="giorno"]) .links a,
 :global(:root[data-tema="giorno"]) .links a:hover {
   color: var(--testo);
-  /* l'alone chiaro tiene leggibili i link quando dietro il vetro passa il video scuro */
   text-shadow:
     0 0 3px rgba(255, 255, 255, 0.95),
     0 0 8px rgba(255, 255, 255, 0.9),

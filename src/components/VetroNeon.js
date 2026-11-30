@@ -70,7 +70,6 @@ export default function VetroNeon() {
       document.removeEventListener("pointerout", esci);
     }
 
-    // ---------- telefono e tablet: il tocco solleva la CTA, poi apre la pagina ----------
     const dito = window.matchMedia("(hover: none)");
     const menoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
     // quanto resta sollevata prima di aprire la pagina: abbastanza per vederla, non per aspettare
@@ -95,7 +94,6 @@ export default function VetroNeon() {
       // lì la CTA si solleva mentre premi (:active) e la scheda si apre subito
       if (!link || menoMovimento.matches || link.target === "_blank") return;
       if ("rimandato" in link.dataset) {
-        // è il clic rilanciato qui sotto: questa volta passa
         delete link.dataset.rimandato;
         return;
       }
@@ -105,7 +103,6 @@ export default function VetroNeon() {
         link.click();
       }, SOLLEVA);
     }
-    // capture: arriva prima di qualunque altro gestore del clic
     document.addEventListener("click", tocco, true);
 
     collega();

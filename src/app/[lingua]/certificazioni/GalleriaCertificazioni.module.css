@@ -1,110 +1,142 @@
 /* ==========================================================
-   GALLERIA 3D DELLE CERTIFICAZIONI
-   La tela di Three.js è trasparente: dietro si vede lo sfondo del sito
+   CERTIFICAZIONI: FOGLI DI CARTA APPALLOTTOLATI
+   Una fila di caselle che scorre di lato (i bottoni veri, per mouse, dito e tastiera).
+   Sopra c'è la tela di Three.js, trasparente e che non prende i clic:
+   disegna ogni foglio dove sta la sua casella (.zona)
    ========================================================== */
 
+/* Spazi uguali sopra e sotto: la galleria annulla i margini che ha intorno (sotto il titolo,
+   il fondo della pagina e sopra il footer) e mette lo stesso respiro sopra le palline e sotto
+   il suggerimento. Così titolo → palline e suggerimento → footer sono uguali su ogni schermo */
 .palco {
-  /* quanto la galleria sale accanto al titolo (solo sugli schermi grandi, vedi in fondo).
-     Non --sopra: quel nome è già usato (come numero) dal neon in vetro-neon.css */
-  --galleria-sopra: 0px;
+  --casella: clamp(150px, 21vw, 260px);
+  --respiro: clamp(2.5rem, 6vw, 4.5rem);
+  /* la pallina è un po' più bassa della sua casella: quel poco si toglie dal respiro di sopra */
+  --sopra-palla: calc(var(--casella) * 0.045);
+  /* il margine sopra il footer: deve restare uguale a quello di Footer.module.css */
+  --margine-footer: 8rem;
   position: relative;
+  /* sopra il footer: il foglio aperto può sbordare un poco e deve restare davanti */
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  height: calc(clamp(440px, 74svh, 860px) + var(--galleria-sopra));
-  padding-top: var(--galleria-sopra);
+  margin: -2.5rem 0 calc(-2rem - var(--margine-footer));
+  padding: calc(var(--respiro) - var(--sopra-palla)) 0 var(--respiro);
   box-sizing: border-box;
-  margin-top: calc(1.25rem - var(--galleria-sopra));
-  outline: none;
-  touch-action: none;
+}
+
+.tela {
+  /* più alta della galleria: il foglio aperto, più grande delle palline, ha spazio sopra e sotto */
+  --sborda: clamp(3rem, 12svh, 9rem);
+  position: absolute;
+  top: calc(-1 * var(--sborda));
+  bottom: calc(-1 * var(--sborda));
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: calc(100% + 2 * var(--sborda));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  --spazio: clamp(0.25rem, 1.5vw, 1.5rem);
+  gap: var(--spazio);
+  margin: 0;
+  padding: 0 max(2rem, calc((100% - var(--quante) * var(--casella) - (var(--quante) - 1) * var(--spazio)) / 2));
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.palco:focus-visible {
-  outline: 2px solid var(--accento);
-  outline-offset: 4px;
-  border-radius: 18px;
+.fila::-webkit-scrollbar {
+  display: none;
 }
 
-.tela {
-  position: absolute;
-  inset: 0;
-  display: block;
+.fila[data-trascina] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.casella {
+  flex: 0 0 var(--casella);
+  scroll-snap-align: center;
+}
+
+.voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
   width: 100%;
-  height: 100%;
-  cursor: grab;
-  -webkit-mask-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, #000 7%, #000 90%, transparent 100%),
-    linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, #000 7%, #000 90%, transparent 100%),
-    linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
-  mask-composite: intersect;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-.tela:active {
+.fila[data-trascina] .voce {
   cursor: grabbing;
 }
 
-/* ---------- il vetro sfocato ----------
-   una lastra di vetro leggera in alto (e una più sottile in basso): le card che si allontanano
-   ci passano sotto e si sfocano, quella di fronte resta nitida. Dà profondità alla galleria.
-   La maschera fa sfumare il vetro: pieno sul bordo, sparisce verso il centro */
-.palco::before,
-.palco::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(2.5px) saturate(108%);
-  backdrop-filter: blur(2.5px) saturate(108%);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+.voce:focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 6px;
 }
 
-.palco::before {
-  top: 0;
-  height: calc(var(--galleria-sopra) + 18%);
-  -webkit-mask-image:
-    linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-composite: intersect;
+.zona {
+  display: block;
+  width: 100%;
+  height: calc(var(--casella) * 0.95);
 }
 
-.palco::after {
-  bottom: 0;
-  height: 13%;
-  -webkit-mask-image:
-    linear-gradient(to top, #000 0%, #000 30%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to top, #000 0%, #000 30%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-composite: intersect;
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+.didascalia {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--grigio);
+  transition: opacity 0.4s;
+}
+
+.didascalia strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--bianco, #fff);
+}
+
+.casella[data-attivo] .didascalia {
+  opacity: 0;
 }
 
 .suggerimento {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 0.5rem;
-  margin: 0;
-  transform: translateX(-50%);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  margin: 1.5rem 0 0;
+  padding: 0 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
   color: var(--grigio);
-  white-space: nowrap;
   pointer-events: none;
 }
 
-/* solo per gli screen reader */
 .srOnly {
   position: absolute;
   width: 1px;
@@ -114,48 +146,181 @@
   white-space: nowrap;
 }
 
-/* ---------- senza WebGL: elenco semplice di immagini ---------- */
-.elenco {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.25rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.voce {
+/* ---------- senza WebGL: le immagini dei certificati, piatte ---------- */
+.palco[data-senza-webgl] .zona img {
   display: block;
   width: 100%;
-  padding: 0;
-  border: none;
-  border-radius: 14px;
-  overflow: hidden;
-  background: none;
-  cursor: pointer;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
 }
 
-.voce img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.voce:focus-visible {
-  outline: 2px solid var(--accento);
-  outline-offset: 3px;
+@media (min-width: 769px) and (max-width: 1180px), (min-width: 769px) and (max-width: 1366px) and (hover: none) {
+  .palco {
+    --margine-footer: 2.5rem;
+  }
 }
 
 @media (max-width: 768px) {
   .palco {
-    height: clamp(420px, 68svh, 700px);
+    --casella: clamp(140px, 40vw, 200px);
+    --margine-footer: 1.5rem;
   }
 }
 
-/* schermi grandi: il titolo sta a sinistra e le card a destra, quindi la galleria sale accanto
-   al titolo e la card in alto non viene tagliata. 10rem = circa l'altezza di etichetta e titolo */
-@media (min-width: 1100px) {
-  .palco {
-    --galleria-sopra: 10rem;
+@media (prefers-reduced-motion: reduce) {
+  .didascalia {
+    transition: none;
+  }
+}
+
+.freccia {
+  position: absolute;
+  z-index: 3;
+  /* all'altezza del centro delle palline */
+  top: calc(var(--respiro) - var(--sopra-palla) + var(--casella) * 0.475);
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.85);
+}
+
+.palco > .freccia.freccia {
+  transition:
+    --vicino 0.35s ease-out,
+    --mx 0.35s ease-out,
+    --my 0.35s ease-out,
+    --sopra 0.3s ease-out,
+    border-color 0.4s,
+    box-shadow 0.4s,
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.freccia[data-vista] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+@media (hover: hover) {
+  .freccia[data-vista]:hover {
+    transform: translateY(-50%) scale(1.08);
+  }
+}
+
+.freccia:focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 3px;
+}
+
+.freccia svg {
+  position: relative;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frecciaPrima {
+  left: 0.25rem;
+}
+
+.frecciaDopo {
+  right: 0.25rem;
+}
+
+.frecciaDopo[data-vista] svg {
+  animation: freccia-invita 1.8s ease-in-out infinite;
+}
+
+.frecciaPrima[data-vista] svg {
+  animation: freccia-invita-sinistra 1.8s ease-in-out infinite;
+}
+
+@keyframes freccia-invita {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+@keyframes freccia-invita-sinistra {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+}
+
+.fila[data-scorre] {
+  scroll-snap-type: none;
+}
+
+@media (max-width: 768px) {
+  .freccia {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palco > .freccia.freccia,
+  .freccia svg {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+/* ---------- telefono e tablet: il foglio aperto col dito ----------
+   sotto il foglio, al posto del suggerimento, il pulsante "Chiudi" */
+.azioni {
+  position: relative;
+  z-index: 3;
+  /* stessa altezza del suggerimento che sostituisce: niente salti */
+  height: 1.3rem;
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  animation: azioni-compaiono 0.35s ease-out both;
+}
+
+.azione {
+  min-height: 44px;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+.azione:focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 3px;
+}
+
+@keyframes azioni-compaiono {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .azioni {
+    animation: none;
   }
 }
