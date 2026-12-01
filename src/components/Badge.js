@@ -5,38 +5,10 @@ import Image from "next/image";
 import Sfondo from "@/components/Sfondo";
 import styles from "./Badge.module.css";
 
-export default function Badge({
-  nome = "Carlos",
-  cognome = "David",
-  ruolo = "UX/UI Designer & Web Designer",
-  luogo = "Italia",
-  intestazione = "Portfolio 2026",
-  colore = "#e5321c",
-  foto = "/immagini/foto.jpg",
-  descrizioneFoto = "",
-  aspettaScroll = false,
-}) {
-  const [visibile, setVisibile] = useState(!aspettaScroll);
-
-  useEffect(() => {
-    if (!aspettaScroll) return;
-
-    function controllaScroll() {
-      if (window.scrollY > 30) {
-        setVisibile(true);
-        window.removeEventListener("scroll", controllaScroll);
-      }
-    }
-
-    controllaScroll();
-    window.addEventListener("scroll", controllaScroll);
-    return () => window.removeEventListener("scroll", controllaScroll);
-  }, [aspettaScroll]);
-
+export default function Badge({ nome, cognome, ruolo, luogo, intestazione, colore, foto, descrizioneFoto }) {
   const [respira, setRespira] = useState(false);
 
-  // lo sfondo animato dentro la card arriva solo quando il browser ha finito il lavoro importante:
-  // così non rallenta la prima comparsa della pagina
+  // lo sfondo animato della card arriva quando il browser è libero: non rallenta la prima comparsa
   const [sfondoPronto, setSfondoPronto] = useState(false);
   useEffect(() => {
     const pronto = () => setSfondoPronto(true);
@@ -51,9 +23,8 @@ export default function Badge({
   const iniziali = nome[0] + cognome[0];
 
   return (
-    
     <div
-      className={`${styles.lanyard} ${visibile ? styles.visibile : ""}`}
+      className={`${styles.lanyard} ${styles.visibile}`}
       style={{ "--colore-badge": colore }}
     >
       <div

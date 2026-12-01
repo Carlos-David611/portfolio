@@ -88,7 +88,6 @@ const usate = new Set();
 const prefissi = new Set(); // chiavi composte, es. t(`menu.${pagina}`): vale tutta la sezione
 for (const file of fileJs(src)) {
   if (file.startsWith(path.join(src, "data"))) continue;
-  // i commenti non contano
   const codice = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
   for (const m of codice.matchAll(/\bt\(([^()]*)/g)) {
     for (const k of m[1].matchAll(/"([a-z]\w*\.\w+)"/g)) {

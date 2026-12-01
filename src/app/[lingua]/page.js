@@ -68,7 +68,6 @@ export default async function Home() {
         </div>
       </section>
 
-
       <section className="competenze">
         <div className="prototipi-intestazione">
           <div>

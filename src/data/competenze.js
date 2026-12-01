@@ -71,5 +71,5 @@ export const strumenti = [
   "Wordpress",
   "Elementor",
   "Framer"
- 
+
 ];

@@ -1,7 +1,4 @@
-/* ==========================================================
-   BADGE: il cartellino appeso al laccio, in home.
-   La colonna che lo contiene (.home-badge) è della pagina: sta in globals.css.
-   ========================================================== */
+/* il cartellino della home. La colonna che lo contiene (.home-badge) sta in globals.css */
 
 .lanyard {
   position: relative;
@@ -189,7 +186,6 @@
     inset 0 -2px 4px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- Il contenuto della card ---------- */
 .alto {
   position: relative;
   isolation: isolate;
@@ -364,14 +360,12 @@
   }
 }
 
-/* ---------- Tablet e finestre medie ---------- */
 @media (max-width: 1100px) {
   .pendolo {
     --forza-animazione: 0.4;
   }
 }
 
-/* ---------- Telefono ---------- */
 @media (max-width: 768px) {
   .laccio {
     height: 60px;

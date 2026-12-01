@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { HiOutlineMail } from "react-icons/hi";
@@ -19,13 +18,11 @@ export default async function Footer() {
 
   return (
     <footer className={styles.footer}>
-      
       <div className={styles.firmaBox} aria-hidden="true">
         <span className={styles.firma}>Carlos David</span>
       </div>
 
       <div className={styles.griglia}>
-       
         <div>
           <Link href={percorso(lingua)} className={styles.nome}>
             Carlos David
@@ -34,7 +31,6 @@ export default async function Footer() {
           <p className={styles.disponibile}>{t("footer.disponibile")}</p>
         </div>
 
-        
         <nav aria-label={t("footer.pagineSito")}>
           <p className={styles.titoletto}>{t("footer.pagine")}</p>
           <ul className={styles.elenco}>
@@ -48,7 +44,6 @@ export default async function Footer() {
           </ul>
         </nav>
 
-        
         <div>
           <p className={styles.titoletto}>{t("footer.contatti")}</p>
           <ul className={styles.social}>
@@ -80,7 +75,6 @@ export default async function Footer() {
       </div>
 
       <div className={styles.fondo}>
-       
         <a href="#" className={`${styles.suSu} vetro-neon vetro-neon-latente vetro-neon-piena`}>
           {t("footer.tornaSu")}
         </a>

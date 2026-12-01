@@ -1,10 +1,4 @@
-/* ==========================================================
-   TIMELINE ESPERIENZE (TimelineEsperienze.js)
-   La sezione resta ferma e scorrendo le esperienze si danno il cambio, una alla volta.
-   Computer: anno grande | linea del tempo | dettagli
-   Telefono e tablet in verticale: linea del tempo a sinistra, anno e dettagli a destra
-   Se un'esperienza è più alta dello spazio, il suo testo sale mentre scorri (--scorri, dal JavaScript)
-   ========================================================== */
+/* se un'esperienza è più alta dello spazio, il suo testo sale mentre scorri (--scorri, dal JavaScript) */
 
 .timeline {
   position: relative;
@@ -56,7 +50,6 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-/* ---------- La linea del tempo ---------- */
 .linea {
   grid-column: 2;
   grid-row: 1;
@@ -153,7 +146,6 @@
   to   { filter: brightness(1.25); }
 }
 
-/* ---------- Le esperienze ---------- */
 .schede {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -281,7 +273,6 @@
   }
 }
 
-/* ---------- Anno grande ---------- */
 .annoGrande {
   margin: -0.06em 0 0 -0.04em;
   font-size: clamp(4.5rem, min(9.5vw, 17svh), 8.5rem);
@@ -463,7 +454,6 @@
   }
 }
 
-/* il browser prepara in anticipo il movimento: il cambio non scatta */
 .timeline :is(.anni, .dettagli) {
   will-change: transform, opacity;
 }
@@ -488,8 +478,6 @@
     filter: none !important;
   }
 }
-
-/* ---------- Tema giorno ---------- */
 
 :global(:root[data-tema="giorno"]) .annoGrande {
   background-image: linear-gradient(180deg, #111315 30%, #1e3a5f 100%);
@@ -538,14 +526,11 @@
     0 0 18px 4px rgba(30, 58, 95, 0.3);
 }
 
-/* ---------- Tablet in verticale ----------
-   (anche l'iPad mini, 768px) stessa disposizione del telefono, ma lo spazio è molto di più: testi più grandi (seguono
-   l'altezza dello schermo) */
+/* tablet in verticale (anche l'iPad mini, 768px): come il telefono, con testi più grandi */
 @media (min-width: 600px) and (max-width: 1180px) and (orientation: portrait) {
   .timeline {
     --col-linea: clamp(2.5rem, 5vw, 3.5rem);
   }
-
 
   .annoGrande {
     font-size: clamp(5rem, min(16vw, 10svh), 10rem);
@@ -582,8 +567,7 @@
   }
 }
 
-/* ---------- Telefono in verticale ----------
-   il titolo della pagina resta fermo e occupa spazio: titolo, sottotitolo e anno più compatti,
+/* telefono in verticale: il titolo della pagina resta fermo e occupa spazio: titolo, sottotitolo e anno più compatti,
    così le esperienze ci stanno intere (solo i testi molto lunghi scorrono) */
 @media (max-width: 599px) {
   .palco > header :global(.pagina-titolo) {

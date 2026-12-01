@@ -1,6 +1,5 @@
 "use client";
 
-  
 export default function ScriptIniziale({ codice }) {
   return (
     <script

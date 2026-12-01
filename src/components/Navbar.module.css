@@ -1,5 +1,4 @@
 .navbar {
-  
   position: sticky;
   top: 12px;
   z-index: 10;
@@ -27,7 +26,6 @@
 
   border: 1px solid rgba(255, 255, 255, 0.14);
 
- 
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.5),
@@ -43,7 +41,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  
+
   border-radius: inherit;
   pointer-events: none;
   background: linear-gradient(
@@ -57,10 +55,10 @@
 .navbar::after {
   content: "";
   position: absolute;
-  
+
   left: 10%;
   right: 10%;
-  
+
   top: calc(100% + 8px);
   height: 34px;
   z-index: -1;
@@ -85,21 +83,6 @@
   .navbar::after {
     animation: none;
   }
-}
-
-.logo {
-  position: relative;
-  justify-self: start;
-  font-weight: 800;
-  font-size: 1.4rem;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  transition: text-shadow 0.3s, transform 0.3s;
-}
-
-.logo:hover {
-  text-shadow: 0 0 14px rgba(255, 255, 255, 0.8);
-  transform: translateY(-1px);
 }
 
 .links {
@@ -141,7 +124,6 @@
   gap: 0.6rem;
 }
 
-/* ---------- Telefono ---------- */
 @media (max-width: 768px) {
   .navbar {
     display: flex;
@@ -170,11 +152,6 @@
     pointer-events: auto;
   }
 
-  .logo {
-    font-size: 1.2rem;
-    white-space: nowrap;
-  }
-
   .burger {
     position: relative;
     display: flex;
@@ -201,7 +178,7 @@
     height: 2px;
     border-radius: 2px;
     background: #fff;
-    
+
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
     transition: transform 0.35s ease, opacity 0.2s ease;
   }

@@ -7,7 +7,6 @@ import styles from "./contatti.module.css";
 
 export const generateMetadata = () => metadati("contatti");
 
-// a ogni "tipo" dei dati corrisponde un'icona
 const ICONE = {
   email: HiOutlineMail,
   linkedin: FaLinkedin,

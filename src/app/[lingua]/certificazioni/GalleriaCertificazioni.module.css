@@ -1,13 +1,8 @@
-/* ==========================================================
-   CERTIFICAZIONI: FOGLI DI CARTA APPALLOTTOLATI
-   Una fila di caselle che scorre di lato (i bottoni veri, per mouse, dito e tastiera).
-   Sopra c'è la tela di Three.js, trasparente e che non prende i clic:
-   disegna ogni foglio dove sta la sua casella (.zona)
-   ========================================================== */
+/* la fila di caselle sono i bottoni veri; sopra, la tela di Three.js (che non prende i clic)
+   disegna ogni foglio dove sta la sua .zona */
 
-/* Spazi uguali sopra e sotto: la galleria annulla i margini che ha intorno (sotto il titolo,
-   il fondo della pagina e sopra il footer) e mette lo stesso respiro sopra le palline e sotto
-   il suggerimento. Così titolo → palline e suggerimento → footer sono uguali su ogni schermo */
+/* la galleria annulla i margini che ha intorno e mette lo stesso respiro sopra le palline e sotto
+   il suggerimento: titolo → palline e suggerimento → footer sono uguali su ogni schermo */
 .palco {
   --casella: clamp(150px, 21vw, 260px);
   --respiro: clamp(2.5rem, 6vw, 4.5rem);
@@ -146,7 +141,6 @@
   white-space: nowrap;
 }
 
-/* ---------- senza WebGL: le immagini dei certificati, piatte ---------- */
 .palco[data-senza-webgl] .zona img {
   display: block;
   width: 100%;
@@ -278,8 +272,7 @@
   }
 }
 
-/* ---------- telefono e tablet: il foglio aperto col dito ----------
-   sotto il foglio, al posto del suggerimento, il pulsante "Chiudi" */
+/* col dito (telefono e tablet): sotto il foglio aperto, al posto del suggerimento, il pulsante "Chiudi" */
 .azioni {
   position: relative;
   z-index: 3;
@@ -305,7 +298,6 @@
   cursor: pointer;
 }
 
-
 .azione:focus-visible {
   outline: 2px solid var(--accento);
   outline-offset: 3px;
@@ -317,7 +309,6 @@
     transform: translateY(8px);
   }
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .azioni {

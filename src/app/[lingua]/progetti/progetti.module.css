@@ -109,7 +109,6 @@
   opacity: calc(0.55 + 0.45 * var(--alza));
 }
 
-/* ---------- il vetro fractal ---------- */
 .fractal {
   position: absolute;
   inset: 0;
@@ -278,7 +277,6 @@
   transform: perspective(420px) rotateX(0deg) rotateY(0deg) translateY(-3px) scale(1.08);
 }
 
-/* ---------- contenuto ---------- */
 .cardTesta {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -401,7 +399,6 @@
   transform: translateX(4px);
 }
 
-/* ---------- telefono ---------- */
 @media (max-width: 860px) {
   .griglia {
     grid-template-columns: 1fr;

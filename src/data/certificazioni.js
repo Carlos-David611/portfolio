@@ -1,5 +1,3 @@
-
-
 export const certificazioni = [
   {
     nome: "Betacom Academy",
@@ -33,9 +31,9 @@ export const certificazioni = [
     anteprima: "/certificazioni/anteprime/certificazione-ux.jpg",
   },
   {
-    nome: "UX/UI Design", 
+    nome: "UX/UI Design",
     ente: "UNID",
-    data:"2026-08-18", 
+    data:"2026-08-18",
     descrizione: {
       it: "Progettazione di interfacce: wireframe, prototipi e design system.",
       en: "Interface design: wireframes, prototypes and design systems.",
@@ -76,5 +74,5 @@ export const certificazioni = [
     pdf: "/certificazioni/design-con-chat.pdf",
     anteprima: "/certificazioni/anteprime/design-con-chat.jpg",
   },
-  
+
 ];

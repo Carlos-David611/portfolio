@@ -35,9 +35,6 @@ export default function TestoRitardato({ className, children }) {
       elemento.style.transform = `translate3d(0, ${inizioPagina - posizione}px, 0)`;
     }
 
-    // Il testo è "fixed": non scorre con la pagina e si muove solo con disegna().
-    // Così non deve inseguire lo scroll, che con il touchpad lo farebbe andare a scatti.
-    // Il contenitore resta al suo posto e tiene occupato lo spazio del testo.
     function misura() {
       if (!attivo.matches) {
         ripristina();

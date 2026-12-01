@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import { lingua as linguaDellaPagina } from "next/root-params";
 import { LINGUA_BASE, linguaValida } from "./config";
@@ -21,7 +20,6 @@ export async function leggiLingua() {
     dati: (dato) => scegliLingua(dato, lingua),
   };
 }
-
 
 export async function leggiLinguaPagina() {
   const tutto = await leggiLingua();

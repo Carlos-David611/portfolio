@@ -1,12 +1,7 @@
 "use client";
 
-// Le certificazioni come fogli di carta appallottolati, uno accanto all'altro.
-// La fila scorre di lato (rotella, trackpad, trascinamento, dito, frecce).
-// Passando sopra un foglio (o toccandolo, o con le frecce) la pallina si apre in un foglio
-// che resta segnato dalle pieghe: il certificato si legge lì.
-// Una luce radente segue il mouse e fa risaltare le pieghe.
-// Un solo disegno WebGL (Three.js) sopra la fila: ogni foglio si mette dove sta la sua casella.
-// Forma della carta, pieghe e luce sono calcolate nello shader: nessuna simulazione.
+// Le certificazioni come palline di carta: passandoci sopra (o toccandole) si aprono in un foglio.
+// Un solo disegno WebGL sopra la fila; forma, pieghe e luce sono calcolate nello shader.
 
 import { useEffect, useRef, useState } from "react";
 import { useLingua } from "@/gestione-lingua/lingua";
@@ -25,6 +20,8 @@ const LUCE_FERMA = [-0.5, 0.6, 0.8];
 // le frecce: da quanti px di distanza la fila comincia a scorrere da sola, e a che velocità (px al secondo)
 const RAGGIO_FRECCE = 90;
 const VELOCITA_FRECCE = 520;
+// lo stacco (px) tra il titolo della pagina e il bordo alto del foglio aperto
+const DISTANZA_TITOLO = 28;
 
 const urlImmagine = (src, w = 1080) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
 const liscia = (x) => x * x * (3 - 2 * x);
@@ -121,10 +118,11 @@ export default function GalleriaCertificazioni({ certificazioni }) {
   const ultimoPuntatore = useRef(null);
   const trascinato = useRef(false);
   const [lati, setLati] = useState({ prima: false, dopo: false });
-  // il foglio aperto col dito (telefono e tablet): sotto compaiono "Apri" e "Chiudi",
-  // e "indietro" (gesto o tasto del browser) lo richiude
+  // il foglio aperto col dito (telefono e tablet): sotto compare "Chiudi", e "indietro" lo richiude
   const [daDito, setDaDito] = useState(false);
   const daTastiera = useRef(false);
+  // la riga sotto la fila: il suggerimento, o il pulsante "Chiudi" quando il foglio è aperto col dito
+  const fondo = useRef(null);
   const frecciaPrima = useRef(null);
   const frecciaDopo = useRef(null);
   const spinta = useRef(0);
@@ -226,6 +224,10 @@ export default function GalleriaCertificazioni({ certificazioni }) {
       const elFila = fila.current;
       const elTela = tela.current;
       const menoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+      // telefono e tablet: lo stesso spazio vale sempre, così aprendo e chiudendo il foglio non salta
+      const dito = window.matchMedia("(hover: none), (pointer: coarse)");
+      // il titolo della pagina (sta prima della galleria): il foglio aperto non deve coprirlo
+      const titolo = elPalco.parentElement?.querySelector("h1");
 
       const renderer = new THREE.WebGLRenderer({
         canvas: elTela,
@@ -341,12 +343,27 @@ export default function GalleriaCertificazioni({ certificazioni }) {
         const cy = rZ.top + rZ.height / 2 - rP.top;
         const k = foglio.acc.value;
 
-        const s = Math.min(larghezza * 0.45, (rZ.width * FOGLIO) / 2, (altezza - 40) / 2 / foglio.proporzione);
+        // il foglio aperto sta tra il titolo della pagina e (col dito) il pulsante "Chiudi"
+        let alto = 20;
+        if (titolo) alto = Math.max(alto, titolo.getBoundingClientRect().bottom - rP.top + DISTANZA_TITOLO);
+        let basso = altezza - 20;
+        const elFondo = fondo.current;
+        if (elFondo && dito.matches) {
+          // offsetTop ignora l'animazione con cui compare il pulsante (44px, centrato sulla riga)
+          const sopraPulsante = elFondo.offsetTop + elFondo.offsetHeight / 2 - 22 - elTela.offsetTop;
+          basso = Math.min(basso, sopraPulsante - 16);
+        }
+        const s = Math.max(
+          1,
+          Math.min(larghezza * 0.45, (rZ.width * FOGLIO) / 2, (basso - alto) / 2 / foglio.proporzione),
+        );
         foglio.raggio.value = (PALLA * rZ.width) / 2 / 1.12 / s;
         const margine = Math.max(12, larghezza * 0.05);
         const xAperto = Math.min(Math.max(cx, s + margine), larghezza - s - margine);
+        const mezzoFoglio = s * foglio.proporzione;
+        const yAperto = Math.min(Math.max(altezza / 2, alto + mezzoFoglio), basso - mezzoFoglio);
         const x = xAperto + (cx - xAperto) * k;
-        const y = altezza / 2 + (cy - altezza / 2) * k;
+        const y = yAperto + (cy - yAperto) * k;
         foglio.mesh.visible = foglio.meshOmbra.visible = x > -s * 1.2 && x < larghezza + s * 1.2;
         foglio.mesh.position.set(x, -y, (1 - k) * 1500);
         foglio.mesh.scale.setScalar(s);
@@ -677,13 +694,13 @@ export default function GalleriaCertificazioni({ certificazioni }) {
         </button>
 
         {daDito && attivo !== null ? (
-          <div className={styles.azioni}>
+          <div ref={fondo} className={styles.azioni}>
             <button type="button" className={`${styles.azione} vetro-neon`} onClick={chiudiFoglioDito}>
               {t("galleria.chiudi")}
             </button>
           </div>
         ) : (
-          <p className={styles.suggerimento} aria-hidden="true">
+          <p ref={fondo} className={styles.suggerimento} aria-hidden="true">
             {t("galleria.suggerimento")}
           </p>
         )}

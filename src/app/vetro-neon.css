@@ -1,18 +1,9 @@
-/* ==========================================================
-   CTA IN VETRO CON NEON (classe .vetro-neon)
-   Il pulsante resta quasi trasparente: vetro fumé con una luce al neon
-   intrappolata SOTTO la superficie. Non si riempie mai di colore.
-
-   Gli strati, dal basso verso l'alto:
+/* le CTA in vetro (.vetro-neon). Gli strati, dal basso:
    1. il vetro fumé: sfoca quello che c'è dietro (backdrop-filter)
-   2. ::before → il neon: due macchie di luce sfumate nei colori della pagina
-   3. ::after  → la superficie del vetro: sfoca di nuovo il neon che ha sotto,
-      così sembra dentro il vetro e non una tinta appoggiata sopra
+   2. ::before, il neon: due macchie di luce nei colori della pagina
+   3. ::after, la superficie: sfoca di nuovo il neon, così sembra dentro il vetro
    4. il testo o l'icona
-
-   VetroNeon.js scrive tre variabili mentre il cursore si avvicina:
-   --vicino (0 lontano → 1 sopra), --mx e --my (dove sta il cursore sul pulsante)
-   ========================================================== */
+   VetroNeon.js scrive --vicino (0 lontano, 1 sopra), --mx e --my (dove sta il cursore) */
 
 /* registrate: così il browser le può animare in modo fluido */
 @property --vicino {

@@ -55,7 +55,6 @@ export default function Navbar() {
     setAperto(!aperto);
   }
 
- 
   useEffect(() => {
     if (!aperto) return;
 
@@ -101,15 +100,6 @@ export default function Navbar() {
 
   return (
     <header className={styles.navbar} ref={navbar}>
-      <Link
-        href={percorso(lingua)}
-        className={styles.logo}
-        title={t("menu.tornaHome")}
-        onClick={() => setAperto(false)}
-      >
-
-      </Link>
-
       <div className={styles.azioni}>
         <BottoneTema />
         <SelettoreLingua />
@@ -130,10 +120,8 @@ export default function Navbar() {
       <nav
         id="navbar-menu"
         className={`${styles.links} ${aperto ? styles.aperto : ""}`}
-        
         inert={burger && !aperto}
       >
-        
         {sfondoPronto && (
           <div className={styles.fondoMenu} aria-hidden="true">
             <Sfondo />
@@ -144,11 +132,9 @@ export default function Navbar() {
           <Link
             key={link.href}
             href={link.href}
-         
             prefetch
             onPointerEnter={link.href.endsWith("/certificazioni") ? preparaGalleria : undefined}
             onFocus={link.href.endsWith("/certificazioni") ? preparaGalleria : undefined}
-          
             className="vetro-neon vetro-neon-latente"
             style={{ "--posizione": indice }}
             data-gira={girando === link.href || undefined}

@@ -8,7 +8,7 @@ const nextConfig = {
   reactCompiler: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    // un'immagine sostituita con lo stesso nome si aggiorna dopo un minuto (invece di 4 ore)
+    // un'immagine sostituita con lo stesso nome si aggiorna dopo un minuto
     minimumCacheTTL: 60,
   },
   // l'italiano non ha prefisso: /progetti mostra la pagina interna /it/progetti
@@ -27,10 +27,7 @@ const nextConfig = {
       { source: "/it/:pagina*", destination: "/:pagina*", permanent: true },
     ];
   },
-  // per provare il sito dal telefono, collegato allo stesso Wi-Fi: senza questa riga, aprendo
-  // l'indirizzo di rete del computer (192.168...) Next.js blocca i suoi file di sviluppo e la
-  // pagina non risponde ai tocchi. Vale solo mentre sviluppi, non sul sito pubblicato.
-  // "192.168.*.*" = qualsiasi computer della rete di casa, anche se il router cambia il numero
+  // per provare il sito dal telefono sullo stesso Wi-Fi (solo in sviluppo)
   allowedDevOrigins: ["192.168.*.*"],
 };
 

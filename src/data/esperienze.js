@@ -1,4 +1,3 @@
-
 export const esperienze = [
   {
     azienda: "Questit S.R.L",

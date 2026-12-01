@@ -12,7 +12,7 @@ export default async function Certificazioni() {
 
   return (
     <>
-      
+
       <header style={{ position: "relative", zIndex: 2, width: "fit-content" }}>
         <p className={intestazione.etichetta}>{t("certificazioni.etichetta")}</p>
         <h1 className={intestazione.titoloPagina}>{t("certificazioni.titolo")}</h1>

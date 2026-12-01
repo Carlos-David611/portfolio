@@ -1,11 +1,7 @@
 "use client";
 
-// Le esperienze si scoprono scorrendo, una alla volta, in ordine di tempo.
-// La sezione resta ferma (sticky) mentre scorri: ogni tratto di scroll fa uscire
-// un'esperienza ed entrare la successiva, e la linea del tempo al centro si riempie.
-// Si vede sempre e solo un'esperienza: quelle dopo non si intravedono.
-// Se un'esperienza è più alta dello schermo (testi lunghi, telefoni piccoli o in orizzontale),
-// mentre scorri il suo testo sale finché non l'hai letta tutta, e solo dopo arriva la successiva.
+// La sezione resta ferma (sticky): ogni tratto di scroll fa uscire un'esperienza ed entrare la successiva.
+// Se un'esperienza è più alta dello schermo, prima il suo testo sale fino in fondo, poi arriva la successiva.
 
 import { useEffect, useRef, useState } from "react";
 import { useLingua } from "@/gestione-lingua/lingua";

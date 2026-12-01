@@ -1,8 +1,4 @@
-/* ==========================================================
-   PAGINA CONTATTI
-   il box è lo stesso di Competenze (classe .competenze in globals.css):
-   qui c'è solo quello che sta dentro
-   ========================================================== */
+/* il box è .competenze di globals.css: qui c'è solo quello che sta dentro */
 
 .lista {
   margin: 0;
@@ -114,7 +110,6 @@
   transform: none;
 }
 
-/* ---------- Telefono ---------- */
 @media (max-width: 768px) {
   .contatto {
     gap: 1rem;
@@ -133,7 +128,6 @@
   }
 }
 
-/* ---------- Tema giorno ---------- */
 :global(:root[data-tema="giorno"]) .lista,
 :global(:root[data-tema="giorno"]) .contatto {
   border-color: rgba(17, 19, 21, 0.12);
