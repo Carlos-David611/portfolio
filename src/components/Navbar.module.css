@@ -348,6 +348,13 @@
   }
 }
 
+/* tablet e computer: il bordo lo ridisegna ColataVetro sulla forma che cola */
+@media (min-width: 769px) {
+  .navbar.navbar {
+    border-color: transparent;
+  }
+}
+
 /* telefono: niente barra, solo occhi a sinistra e pulsanti a destra */
 @media (max-width: 768px) {
   .navbar {
