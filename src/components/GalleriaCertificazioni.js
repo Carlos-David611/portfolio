@@ -619,79 +619,82 @@ export default function GalleriaCertificazioni({ certificazioni }) {
       >
         {!senzaWebgl && <canvas ref={tela} className={styles.tela} aria-hidden="true" />}
 
-        <ul
-          ref={fila}
-          className={styles.fila}
-          style={{ "--quante": certificazioni.length }}
-          onPointerLeave={(e) => e.pointerType === "mouse" && !daDito && setAttivo(null)}
-        >
-          {certificazioni.map((c, i) => (
-            <li key={c.pdf} className={styles.casella} data-attivo={attivo === i ? "" : undefined}>
-              <button
-                type="button"
-                className={styles.voce}
-                onPointerEnter={(e) => e.pointerType === "mouse" && !spinta.current && !daDito && setAttivo(i)}
-                onFocus={(e) => {
-                  // solo il focus da tastiera apre il foglio: sul telefono il tocco dà il focus prima del clic
-                  if (!e.currentTarget.matches(":focus-visible")) return;
-                  daTastiera.current = true;
-                  setAttivo(i);
-                }}
-                onBlur={() => {
-                  if (!daTastiera.current) return;
-                  daTastiera.current = false;
-                  setAttivo((a) => (a === i ? null : a));
-                }}
-                onClick={() => clic(i)}
-                onKeyDown={(e) => tasto(e, i)}
-                aria-label={t("galleria.posizione", { n: i + 1, tot: certificazioni.length, nome: c.nome, ente: c.ente })}
-              >
-                <span
-                  ref={(nodo) => {
-                    zone.current[i] = nodo;
+        {/* la fila e le frecce insieme: le frecce restano all'altezza delle palline */}
+        <div className={styles.binario}>
+          <ul
+            ref={fila}
+            className={styles.fila}
+            style={{ "--quante": certificazioni.length }}
+            onPointerLeave={(e) => e.pointerType === "mouse" && !daDito && setAttivo(null)}
+          >
+            {certificazioni.map((c, i) => (
+              <li key={c.pdf} className={styles.casella} data-attivo={attivo === i ? "" : undefined}>
+                <button
+                  type="button"
+                  className={styles.voce}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && !spinta.current && !daDito && setAttivo(i)}
+                  onFocus={(e) => {
+                    // solo il focus da tastiera apre il foglio: sul telefono il tocco dà il focus prima del clic
+                    if (!e.currentTarget.matches(":focus-visible")) return;
+                    daTastiera.current = true;
+                    setAttivo(i);
                   }}
-                  className={styles.zona}
+                  onBlur={() => {
+                    if (!daTastiera.current) return;
+                    daTastiera.current = false;
+                    setAttivo((a) => (a === i ? null : a));
+                  }}
+                  onClick={() => clic(i)}
+                  onKeyDown={(e) => tasto(e, i)}
+                  aria-label={t("galleria.posizione", { n: i + 1, tot: certificazioni.length, nome: c.nome, ente: c.ente })}
                 >
-                  {senzaWebgl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={urlImmagine(c.anteprima, 640)} alt="" loading="lazy" />
-                  )}
-                </span>
-                <span className={styles.didascalia} aria-hidden="true">
-                  <strong>{c.nome}</strong>
-                  {c.ente}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span
+                    ref={(nodo) => {
+                      zone.current[i] = nodo;
+                    }}
+                    className={styles.zona}
+                  >
+                    {senzaWebgl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={urlImmagine(c.anteprima, 640)} alt="" loading="lazy" />
+                    )}
+                  </span>
+                  <span className={styles.didascalia} aria-hidden="true">
+                    <strong>{c.nome}</strong>
+                    {c.ente}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
 
-        <button
-          ref={frecciaPrima}
-          type="button"
-          className={`${styles.freccia} ${styles.frecciaPrima} vetro-neon`}
-          data-vista={lati.prima && !(daDito && attivo !== null) ? "" : undefined}
-          onClick={() => sposta(-1)}
-          aria-label={t("galleria.precedenti")}
-          tabIndex={-1}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
-        <button
-          ref={frecciaDopo}
-          type="button"
-          className={`${styles.freccia} ${styles.frecciaDopo} vetro-neon`}
-          data-vista={lati.dopo && !(daDito && attivo !== null) ? "" : undefined}
-          onClick={() => sposta(1)}
-          aria-label={t("galleria.successive")}
-          tabIndex={-1}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+          <button
+            ref={frecciaPrima}
+            type="button"
+            className={`${styles.freccia} ${styles.frecciaPrima} vetro-neon`}
+            data-vista={lati.prima && !(daDito && attivo !== null) ? "" : undefined}
+            onClick={() => sposta(-1)}
+            aria-label={t("galleria.precedenti")}
+            tabIndex={-1}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            ref={frecciaDopo}
+            type="button"
+            className={`${styles.freccia} ${styles.frecciaDopo} vetro-neon`}
+            data-vista={lati.dopo && !(daDito && attivo !== null) ? "" : undefined}
+            onClick={() => sposta(1)}
+            aria-label={t("galleria.successive")}
+            tabIndex={-1}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
 
         {daDito && attivo !== null ? (
           <div ref={fondo} className={styles.azioni}>

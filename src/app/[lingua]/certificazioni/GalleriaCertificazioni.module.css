@@ -15,6 +15,9 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
+  /* sugli schermi alti (tablet in verticale) occupa lo spazio fino al footer e ci sta al centro */
+  flex: 1 0 auto;
+  justify-content: center;
   width: 100%;
   margin: -2.5rem 0 calc(-2rem - var(--margine-footer));
   padding: calc(var(--respiro) - var(--sopra-palla)) 0 var(--respiro);
@@ -36,6 +39,16 @@
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
+
+/* la pagina diventa una colonna: la galleria prende lo spazio che resta sotto il titolo */
+:global(.contenuto):has(> .palco) {
+  display: flex;
+  flex-direction: column;
+}
+
+.binario {
+  position: relative;
 }
 
 .fila {
@@ -172,7 +185,7 @@
   position: absolute;
   z-index: 3;
   /* all'altezza del centro delle palline */
-  top: calc(var(--respiro) - var(--sopra-palla) + var(--casella) * 0.475);
+  top: calc(var(--casella) * 0.475);
   display: grid;
   place-items: center;
   width: 3.25rem;
@@ -187,7 +200,7 @@
   transform: translateY(-50%) scale(0.85);
 }
 
-.palco > .freccia.freccia {
+.binario > .freccia.freccia {
   transition:
     --vicino 0.35s ease-out,
     --mx 0.35s ease-out,
@@ -265,7 +278,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .palco > .freccia.freccia,
+  .binario > .freccia.freccia,
   .freccia svg {
     transition: none;
     animation: none !important;
