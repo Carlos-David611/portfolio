@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import SelettoreLingua from "@/components/SelettoreLingua";
 import BottoneTema from "@/components/BottoneTema";
 import OcchiNavbar from "@/components/OcchiNavbar";
-import ColataVetro from "@/components/ColataVetro";
 import Sfondo from "@/components/Sfondo";
 import { PAGINE, percorso } from "@/gestione-lingua/config";
 import { useLingua } from "@/gestione-lingua/lingua";
@@ -122,8 +121,7 @@ export default function Navbar() {
 
   return (
     <header ref={navbar} className={styles.navbar}>
-      {/* il vetro della barra, con il bordo di sotto che si scioglie */}
-      <ColataVetro classeVetro={styles.vetro} />
+      <span className={styles.vetro} aria-hidden="true" />
 
       {burger && (
         <div className={styles.centro}>
