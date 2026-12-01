@@ -152,6 +152,10 @@
     pointer-events: auto;
   }
 
+  .azioni {
+    margin-left: auto;
+  }
+
   .burger {
     position: relative;
     display: flex;
