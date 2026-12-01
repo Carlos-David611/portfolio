@@ -801,12 +801,13 @@ a {
   --accento: #1e3a5f;
 }
 
+/* lo sfondo di giorno: un bianco appena grigio-azzurro, meno abbagliante del bianco puro */
 :root[data-tema="giorno"] body {
-  background: #ffffff;
+  background: #eef1f5;
 }
 
 :root[data-tema="giorno"] .sfondo:not(.sfondo-badge *, #navbar-menu *) {
-  background: #ffffff;
+  background: #eef1f5;
 }
 
 :root[data-tema="giorno"] .blob:not(.sfondo-badge *) {
