@@ -1,5 +1,12 @@
 /* il box è .competenze di globals.css: qui c'è solo quello che sta dentro */
 
+/* sugli schermi alti (tablet in verticale) il box sta al centro tra la navbar e il footer */
+:global(.contenuto):has(> .pagina) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .lista {
   margin: 0;
   padding: 0;

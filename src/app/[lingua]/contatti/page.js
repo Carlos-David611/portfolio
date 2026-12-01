@@ -17,7 +17,7 @@ export default async function Contatti() {
   const { t } = await leggiLinguaPagina();
 
   return (
-    <section className="competenze">
+    <section className={`competenze ${styles.pagina}`}>
       <h1 className="competenze-titolo">{t("contatti.titolo")}</h1>
 
       <ul className={styles.lista}>
