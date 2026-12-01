@@ -140,40 +140,26 @@
 
 .elenco {
   display: grid;
-  gap: 0.6rem;
+  justify-items: start;
+  gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  color: rgba(255, 255, 255, 0.7);
+/* le voci e l'email sono vetro neon come quelle della navbar: il neon si accende avvicinando il mouse.
+   Lo spazio interno fa stare la pillola di vetro, il margine negativo tiene il testo allineato al titoletto */
+.link,
+.email {
+  display: inline-block;
+  margin-left: -0.9rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
   text-decoration: none;
+}
+
+.link {
   font-size: 1.05rem;
-  transition: color 0.3s, gap 0.3s;
-}
-
-.link::before {
-  content: "";
-  width: 0;
-  height: 2px;
-  background: var(--accento);
-  transition: width 0.3s;
-}
-
-.link:hover,
-.link:focus-visible {
-  color: #fff;
-  gap: 0.5rem;
-}
-
-.link:hover::before,
-.link:focus-visible::before {
-  width: 12px;
 }
 
 .social {
@@ -199,20 +185,17 @@
 }
 
 .email {
-  color: rgba(255, 255, 255, 0.7);
   font-size: 0.95rem;
   overflow-wrap: anywhere;
-  text-decoration: none;
-  transition: color 0.3s;
-}
-
-.email:hover {
-  color: var(--accento);
 }
 
 .link:focus-visible,
+.email:focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 3px;
+}
+
 .socialLink:focus-visible,
-.email:focus-visible,
 .suSu:focus-visible {
   outline: 2px solid var(--accento);
   outline-offset: 3px;
@@ -303,15 +286,6 @@
 
 :global(:root[data-tema="giorno"]) .firma {
   -webkit-text-stroke-color: rgba(17, 19, 21, 0.1);
-}
-
-:global(:root[data-tema="giorno"]) .link,
-:global(:root[data-tema="giorno"]) .email {
-  color: var(--grigio);
-}
-
-:global(:root[data-tema="giorno"]) .link:hover {
-  color: var(--testo);
 }
 
 :global(:root[data-tema="giorno"]) .fondo {

@@ -36,7 +36,11 @@ export default async function Footer() {
           <ul className={styles.elenco}>
             {PAGINE.map((pagina) => (
               <li key={pagina}>
-                <Link href={percorso(lingua, pagina)} prefetch className={styles.link}>
+                <Link
+                  href={percorso(lingua, pagina)}
+                  prefetch
+                  className={`${styles.link} vetro-neon vetro-neon-latente`}
+                >
                   {t(`menu.${pagina || "home"}`)}
                 </Link>
               </li>
@@ -67,7 +71,7 @@ export default async function Footer() {
             })}
           </ul>
           {email && (
-            <a href={email.link} className={styles.email}>
+            <a href={email.link} className={`${styles.email} vetro-neon vetro-neon-latente`}>
               {email.valore}
             </a>
           )}

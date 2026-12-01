@@ -4,6 +4,8 @@
   --grigio: #a3a3a3;
   --accento: #ff5a36;
   --altezza-navbar: 64px;
+  /* il cursore è sempre la stessa mano che indica: la punta dell'indice (12, 2) è il punto che clicca */
+  --mano: url("/cursori/mano.svg") 12 2, auto;
 }
 
 * {
@@ -13,6 +15,16 @@
 html,
 body {
   overflow-x: clip;
+}
+
+/* i link e i pulsanti di serie mostrano la manina del sistema: qui tengono la stessa mano del resto */
+html,
+a,
+button,
+label,
+summary,
+select {
+  cursor: var(--mano);
 }
 
 /* una colonna alta almeno quanto lo schermo: sulle pagine corte il footer resta in fondo */
@@ -461,7 +473,6 @@ a {
   position: relative;
   padding: 2rem 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  cursor: default;
   transition: background 0.4s;
 }
 
@@ -633,7 +644,6 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     inset 0 -1px 0 rgba(0, 0, 0, 0.4);
   overflow: hidden;
-  cursor: pointer;
 }
 
 .tema-bottone:focus-visible {

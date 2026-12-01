@@ -177,7 +177,6 @@
     border: none;
     border-radius: 12px;
     background: none;
-    cursor: pointer;
   }
 
   .burger:focus-visible {
