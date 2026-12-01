@@ -4,7 +4,6 @@ import "../globals.css";
 import "../vetro-neon.css";
 import Footer from "@/components/Footer";
 import ScriptIniziale from "@/components/ScriptIniziale";
-import CursoreOcchi from "@/components/CursoreOcchi";
 import VetroNeon from "@/components/VetroNeon";
 import { LINGUA_BASE, LINGUE, SITO } from "@/gestione-lingua/config";
 import { ProviderLingua } from "@/gestione-lingua/lingua";
@@ -21,7 +20,7 @@ export const metadata = {
 export const generateStaticParams = () => LINGUE.map((l) => ({ lingua: l.codice }));
 
 // le sezioni dei testi che servono ai componenti interattivi: le altre restano sul server
-const SEZIONI_BROWSER = ["menu", "tema", "lingua", "timeline", "galleria", "cursore"];
+const SEZIONI_BROWSER = ["menu", "tema", "lingua", "timeline", "galleria"];
 
 const persona = {
   "@context": "https://schema.org",
@@ -60,7 +59,6 @@ export default async function RootLayout({ children }) {
           <Navbar />
           <main className="contenuto">{children}</main>
           <Footer />
-          <CursoreOcchi />
           <VetroNeon />
         </ProviderLingua>
       </body>

@@ -1,31 +1,17 @@
+/* le pagine al centro, con gli occhi in mezzo alle voci; giorno/notte e lingua a destra */
 .navbar {
   position: sticky;
   top: 12px;
   z-index: 10;
   height: var(--altezza-navbar);
-
   width: min(1200px, 100% - 2rem);
   margin: 12px auto 0;
-
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 0 1.75rem;
-
-  border-radius: 24px;
-
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09),
-    rgba(255, 255, 255, 0.03)
-  );
-
-  /* la riga -webkit- deve restare prima. Più è alta la sfocatura, più pesa scorrendo */
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-
+  padding: 0 1.25rem;
+  border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.5),
@@ -37,39 +23,39 @@
     0 30px 60px rgba(0, 0, 0, 0.35);
 }
 
+/* il vetro della barra sta su uno strato a parte: se fosse sulla barra, il pannello del ☰
+   (che sta dentro la barra) sfocherebbe solo lei e non la pagina sotto */
+.vetro {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  /* la riga -webkit- deve restare prima. Più è alta la sfocatura, più pesa scorrendo */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
 .navbar::before {
   content: "";
   position: absolute;
   inset: 0;
-
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.05) 45%,
-    transparent 60%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, transparent 60%);
 }
 
 .navbar::after {
   content: "";
   position: absolute;
-
   left: 10%;
   right: 10%;
-
   top: calc(100% + 8px);
   height: 34px;
   z-index: -1;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(255, 90, 54, 0.6) 0%,
-    rgba(229, 50, 28, 0.25) 45%,
-    transparent 75%
-  );
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 90, 54, 0.6) 0%, rgba(229, 50, 28, 0.25) 45%, transparent 75%);
   filter: blur(14px);
   animation: navbar-luce 6s ease-in-out infinite alternate;
 }
@@ -85,10 +71,40 @@
   }
 }
 
-.links {
+.centro {
   position: relative;
+  grid-column: 2;
   display: flex;
+  justify-content: center;
+}
+
+/* sulla barra il menu non è una scatola: le due metà delle voci e gli occhi vanno nelle tre colonne,
+   così gli occhi stanno al centro esatto e le voci si appoggiano ai loro lati */
+.links {
+  display: contents;
+}
+
+.gruppo {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.gruppoDestro {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.occhiVoci {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  margin: 0 0.6rem;
 }
 
 .links a {
@@ -96,6 +112,7 @@
   border-radius: 999px;
   font-size: 1.1rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -108,52 +125,45 @@
   display: none;
 }
 
-.links {
-  grid-column: 2;
-  grid-row: 1;
-}
-
 .azioni {
   position: relative;
   z-index: 3;
-  grid-column: 3;
   grid-row: 1;
+  grid-column: 3;
   justify-self: end;
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-@media (max-width: 768px) {
+/* tablet grandi: le voci stanno ancora nella barra, un po' più compatte */
+@media (min-width: 960px) and (max-width: 1180px) {
   .navbar {
-    display: flex;
-    justify-content: space-between;
     padding: 0 1rem;
-    width: calc(100% - 1rem);
-    top: 8px;
-    margin-top: 8px;
-    border-radius: 18px;
-    background: none;
-    border: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    /* la fascia vuota non deve bloccare i tocchi sulla pagina che ci passa sotto */
-    pointer-events: none;
   }
 
-  .navbar::before,
-  .navbar::after {
-    display: none;
+  .gruppo {
+    gap: 0.2rem;
   }
 
-  .azioni,
-  .links {
-    pointer-events: auto;
+  .links a {
+    padding: 0.4rem 0.7rem;
+    font-size: 1rem;
+  }
+
+  .occhiVoci {
+    margin: 0 0.35rem;
   }
 
   .azioni {
-    margin-left: auto;
+    gap: 0.45rem;
+  }
+}
+
+/* ---------- con il ☰: le voci scendono in un pannello sotto la barra ---------- */
+@media (max-width: 959px) {
+  .navbar {
+    padding: 0 0.75rem;
   }
 
   .burger {
@@ -182,7 +192,6 @@
     height: 2px;
     border-radius: 2px;
     background: #fff;
-
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
     transition: transform 0.35s ease, opacity 0.2s ease;
   }
@@ -201,20 +210,21 @@
 
   .links {
     position: absolute;
+    /* senza colonna è largo quanto tutta la barra, come prima */
+    grid-column: auto;
+    display: flex;
     top: calc(100% + 10px);
     left: 0;
     right: 0;
-    height: calc(100dvh - 90px);
-    max-height: 620px;
+    /* alto quanto le voci: niente spazio vuoto sotto */
+    max-height: calc(100dvh - 90px);
     flex-direction: column;
     gap: 0.15rem;
-    padding: 1.5rem 1.25rem 2rem;
+    padding: 1rem 1.25rem 1.25rem;
     overflow: hidden;
     isolation: isolate;
     border-radius: 26px;
-
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-      rgba(14, 11, 10, 0.55);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)), rgba(14, 11, 10, 0.55);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -222,7 +232,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.35),
       inset 0 -1px 0 rgba(255, 90, 54, 0.25),
       0 24px 50px rgba(0, 0, 0, 0.55);
-
     /* chiuso: in alto e invisibile. Si chiude in fretta, insieme alle voci: sotto la pagina nuova è già pronta.
        Solo transform e opacità, e il pannello resta già disegnato (will-change) anche da chiuso:
        al tocco il telefono deve solo farlo scendere, senza scatti all'inizio */
@@ -233,6 +242,11 @@
     transition:
       opacity 0.18s ease,
       transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* nel pannello le voci sono di nuovo una colonna sola */
+  .gruppo {
+    display: contents;
   }
 
   .links.aperto {
@@ -313,16 +327,12 @@
   }
 
   @keyframes lettera-gira {
-    from {
-      transform: perspective(300px) rotateX(0deg);
-    }
-    to {
-      transform: perspective(300px) rotateX(360deg);
-    }
+    from { transform: perspective(300px) rotateX(0deg); }
+    to   { transform: perspective(300px) rotateX(360deg); }
   }
 }
 
-@media (min-width: 540px) and (max-width: 768px) {
+@media (min-width: 540px) and (max-width: 959px) {
   .links {
     justify-content: center;
     align-items: center;
@@ -334,13 +344,49 @@
   }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 960px) {
   .fondoMenu {
     display: none;
   }
 }
 
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+/* ---------- telefono: come prima, niente barra: occhi a sinistra, pulsanti a destra ---------- */
+@media (max-width: 768px) {
+  .navbar {
+    grid-template-columns: 1fr auto;
+    padding: 0 1rem;
+    width: calc(100% - 1rem);
+    top: 8px;
+    margin-top: 8px;
+    border-radius: 18px;
+    border: none;
+    box-shadow: none;
+    /* la fascia vuota non deve bloccare i tocchi sulla pagina che ci passa sotto */
+    pointer-events: none;
+  }
+
+  .vetro,
+  .navbar::before,
+  .navbar::after {
+    display: none;
+  }
+
+  .centro {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+
+  .azioni {
+    grid-column: 2;
+  }
+
+  .azioni,
+  .links {
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 959px) and (prefers-reduced-motion: reduce) {
   .burger span,
   .links,
   .links.aperto,
@@ -352,11 +398,8 @@
   }
 }
 
+/* ---------- tema giorno ---------- */
 :global(:root[data-tema="giorno"]) .navbar {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(244, 245, 246, 0.6));
-  /* la sfocatura: più è bassa, più si legge cosa passa sotto (la riga -webkit- deve restare prima) */
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   border-color: rgba(17, 19, 21, 0.1);
   box-shadow:
     inset 0 1px 0 #fff,
@@ -368,13 +411,16 @@
     0 30px 60px rgba(30, 58, 95, 0.08);
 }
 
+:global(:root[data-tema="giorno"]) .vetro {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(244, 245, 246, 0.6));
+}
+
 :global(:root[data-tema="giorno"]) .navbar::before {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.02) 45%,
-    transparent 60%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 60%);
+}
+
+:global(:root[data-tema="giorno"]) .navbar::after {
+  background: radial-gradient(ellipse at 50% 0%, rgba(30, 58, 95, 0.28) 0%, rgba(30, 58, 95, 0.1) 45%, transparent 75%);
 }
 
 :global(:root[data-tema="giorno"]) .links a,
@@ -386,22 +432,14 @@
     0 0 16px rgba(255, 255, 255, 0.7);
 }
 
-@media (max-width: 768px) {
-  :global(:root[data-tema="giorno"]) .navbar {
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
+@media (max-width: 959px) {
   :global(:root[data-tema="giorno"]) .burger span {
     background: var(--testo);
     box-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
   }
 
   :global(:root[data-tema="giorno"]) .links {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1)),
-      rgba(244, 245, 246, 0.55);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1)), rgba(244, 245, 246, 0.55);
     border-color: rgba(255, 255, 255, 0.75);
     box-shadow:
       inset 0 1px 0 #fff,
@@ -419,6 +457,8 @@
   }
 }
 
-:global(:root[data-tema="giorno"]) .navbar::after {
-  background: radial-gradient(ellipse at 50% 0%, rgba(30, 58, 95, 0.28) 0%, rgba(30, 58, 95, 0.1) 45%, transparent 75%);
+@media (max-width: 768px) {
+  :global(:root[data-tema="giorno"]) .navbar {
+    box-shadow: none;
+  }
 }
