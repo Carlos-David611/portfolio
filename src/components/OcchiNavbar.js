@@ -80,7 +80,6 @@ function OcchiVivi() {
     }
     misura();
 
-    // dove guardare: il puntatore, oppure (senza puntatore) dritto davanti
     let tx = null;
     let ty = null;
     let spintaScroll = 0;
@@ -175,7 +174,6 @@ function OcchiVivi() {
       else delete box.dataset.interesse;
     }
 
-    // a ogni clic un occhiolino (se non sta già battendo le palpebre)
     let timerOcchiolino = 0;
     function occhiolino() {
       const destro = lista[1];

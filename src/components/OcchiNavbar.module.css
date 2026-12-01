@@ -14,7 +14,6 @@
   display: grid;
   place-items: center;
   width: var(--larghezza);
-  /* un po' più alto che largo, come nel modello */
   height: calc(var(--larghezza) * 1.17);
   border-radius: 50%;
   background: #fff;

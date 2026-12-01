@@ -29,49 +29,43 @@
   "de": "a92b9bcb",
   "es": "d8a53e1f"
  },
- "cursore.etichetta": {
-  "it": "350bde74",
-  "en": "b965ae66",
-  "de": "ba436d9e",
-  "es": "af5aec0e"
- },
- "data/certificazioni[/certificazioni/betacom.pdf].descrizione": {
+ "data/certificazioni[/certificazioni/anteprime/betacom.jpg].descrizione": {
   "it": "7c7da608",
   "en": "460fa574",
   "de": "2f4a25fd",
   "es": "33034b43"
  },
- "data/certificazioni[/certificazioni/certificazione-ux.pdf].descrizione": {
+ "data/certificazioni[/certificazioni/anteprime/certificazione-ux.jpg].descrizione": {
   "it": "d7210b72",
   "en": "c6180184",
   "de": "641098eb",
   "es": "bacf14cf"
  },
- "data/certificazioni[/certificazioni/certificazione-ux.pdf].nome": {
+ "data/certificazioni[/certificazioni/anteprime/certificazione-ux.jpg].nome": {
   "it": "6d856e15",
   "en": "133d460a",
   "de": "dd33a98a",
   "es": "ed77fe9a"
  },
- "data/certificazioni[/certificazioni/code-agent.pdf].descrizione": {
+ "data/certificazioni[/certificazioni/anteprime/code-agent.jpg].descrizione": {
   "it": "ed46c152",
   "en": "b739df19",
   "de": "e2730b69",
   "es": "9831d340"
  },
- "data/certificazioni[/certificazioni/design-con-chat.pdf].descrizione": {
+ "data/certificazioni[/certificazioni/anteprime/design-con-chat.jpg].descrizione": {
   "it": "595d2488",
   "en": "8caa20c6",
   "de": "e89e4978",
   "es": "f397d026"
  },
- "data/certificazioni[/certificazioni/design-con-chat.pdf].nome": {
+ "data/certificazioni[/certificazioni/anteprime/design-con-chat.jpg].nome": {
   "it": "135145b5",
   "en": "3bb1516d",
   "de": "52062e21",
   "es": "b329dfe6"
  },
- "data/certificazioni[/certificazioni/ux-ui.pdf].descrizione": {
+ "data/certificazioni[/certificazioni/anteprime/ux-ui.jpg].descrizione": {
   "it": "10aa9a2d",
   "en": "c9a75420",
   "de": "8b441c44",

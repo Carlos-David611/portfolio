@@ -297,20 +297,6 @@
   -webkit-text-stroke-color: var(--accento);
 }
 
-.categoria {
-  grid-column: 3;
-  justify-self: end;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 90, 54, 0.45);
-  background: rgba(255, 90, 54, 0.14);
-  color: #ffb4a3;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
 .titolo {
   margin: 0 0 0.75rem;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
@@ -323,34 +309,6 @@
   margin: 0 0 1.5rem;
   color: rgba(255, 255, 255, 0.9);
   font-size: 1.05rem;
-}
-
-.obiettivi {
-  margin: 0 0 1.75rem;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.obiettivi li {
-  position: relative;
-  padding-left: 1.4rem;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.obiettivi li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accento);
-  box-shadow: 0 0 8px var(--accento);
 }
 
 .tecnologie {

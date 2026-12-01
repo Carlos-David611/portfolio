@@ -123,7 +123,6 @@ export default function Navbar() {
     <header ref={navbar} className={styles.navbar}>
       <span className={styles.vetro} aria-hidden="true" />
 
-      {/* col ☰ le voci stanno nel pannello: gli occhi restano nella barra */}
       {burger && (
         <div className={styles.centro}>
           <OcchiNavbar />
@@ -141,8 +140,6 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* sul computer gli occhi stanno al centro esatto della barra: Home, Progetti ed Esperienze
-            a sinistra, Certificazioni e Contatti a destra */}
         <div className={styles.gruppo}>{links.slice(0, DIVISIONE).map(voce)}</div>
         {!burger && (
           <span className={styles.occhiVoci}>

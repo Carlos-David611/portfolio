@@ -628,7 +628,7 @@ export default function GalleriaCertificazioni({ certificazioni }) {
             onPointerLeave={(e) => e.pointerType === "mouse" && !daDito && setAttivo(null)}
           >
             {certificazioni.map((c, i) => (
-              <li key={c.pdf} className={styles.casella} data-attivo={attivo === i ? "" : undefined}>
+              <li key={c.anteprima} className={styles.casella} data-attivo={attivo === i ? "" : undefined}>
                 <button
                   type="button"
                   className={styles.voce}
@@ -711,7 +711,7 @@ export default function GalleriaCertificazioni({ certificazioni }) {
 
       <ul className={styles.srOnly}>
         {certificazioni.map((c) => (
-          <li key={c.pdf}>
+          <li key={c.anteprima}>
             {c.nome}, {c.ente}: {c.descrizione}
           </li>
         ))}

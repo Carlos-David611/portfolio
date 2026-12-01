@@ -9,7 +9,6 @@ export const certificazioni = [
       de: "Full-Stack-Entwicklungsprogramm: Microservices mit Java und Spring Boot, Frontend mit Angular.",
       es: "Programa de desarrollo full stack: microservicios con Java y Spring Boot, frontend con Angular.",
     },
-    pdf: "/certificazioni/betacom.pdf",
     anteprima: "/certificazioni/anteprime/betacom.jpg",
   },
   {
@@ -27,7 +26,6 @@ export const certificazioni = [
       de: "Grundlagen der User Experience: Recherche, Informationsarchitektur und Tests.",
       es: "Principios de User Experience: investigación, arquitectura de la información y pruebas.",
     },
-    pdf: "/certificazioni/certificazione-ux.pdf",
     anteprima: "/certificazioni/anteprime/certificazione-ux.jpg",
   },
   {
@@ -40,7 +38,6 @@ export const certificazioni = [
       de: "Interface-Design: Wireframes, Prototypen und Designsysteme.",
       es: "Diseño de interfaces: wireframes, prototipos y sistemas de diseño.",
     },
-    pdf: "/certificazioni/ux-ui.pdf",
     anteprima: "/certificazioni/anteprime/ux-ui.jpg",
   },
   {
@@ -53,7 +50,6 @@ export const certificazioni = [
       de: "KI-gestützte Entwicklung: Arbeiten mit Coding-Agenten im Workflow.",
       es: "Desarrollo asistido por IA: trabajar con agentes de programación en el flujo de trabajo.",
     },
-    pdf: "/certificazioni/code-agent.pdf",
     anteprima: "/certificazioni/anteprime/code-agent.jpg",
   },
   {
@@ -71,7 +67,6 @@ export const certificazioni = [
       de: "Generative KI im Designprozess nutzen, von der Idee bis zum Konzept.",
       es: "Usar la IA generativa en el proceso de diseño, de la idea al concepto.",
     },
-    pdf: "/certificazioni/design-con-chat.pdf",
     anteprima: "/certificazioni/anteprime/design-con-chat.jpg",
   },
 

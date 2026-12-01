@@ -55,7 +55,7 @@ function cerca(dato, dove) {
 function nomeVoce(voce) {
   if (!voce || typeof voce !== "object") return null;
   if ("it" in voce) return null;
-  const n = voce.slug ?? voce.pdf ?? (voce.azienda && `${voce.azienda} ${voce.inizio}`) ?? voce.nome;
+  const n = voce.slug ?? voce.anteprima ?? (voce.azienda && `${voce.azienda} ${voce.inizio}`) ?? voce.nome;
   return typeof n === "string" ? n : (n?.it ?? null);
 }
 for (const file of fs.readdirSync(path.join(src, "data"))) {

@@ -33,19 +33,10 @@ export default async function ProgettiPage() {
                     <Image src={p.simbolo} alt="" width={100} height={100} />
                   </span>
                 )}
-                {p.categoria && <span className={styles.categoria}>{p.categoria}</span>}
               </div>
 
               <h2 className={styles.titolo}>{p.titolo}</h2>
               <p className={styles.descrizione}>{p.descrizione}</p>
-
-              {p.obiettivi && (
-                <ul className={styles.obiettivi}>
-                  {p.obiettivi.map((obiettivo) => (
-                    <li key={obiettivo}>{obiettivo}</li>
-                  ))}
-                </ul>
-              )}
 
               <div className={styles.tecnologie}>
                 {p.tecnologie.map((tecnologia) => (
