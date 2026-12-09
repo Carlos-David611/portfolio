@@ -6,6 +6,8 @@
   --altezza-navbar: 64px;
   /* il cursore è sempre la stessa mano che indica: la punta dell'indice (12, 2) è il punto che clicca */
   --mano: url("/cursori/mano.svg") 12 2, auto;
+  /* sui link e sui pulsanti, se il disegno non arriva, il browser mostra la sua manina e non la freccia */
+  --mano-link: url("/cursori/mano.svg") 12 2, pointer;
 }
 
 * {
@@ -18,13 +20,16 @@ body {
 }
 
 /* i link e i pulsanti di serie mostrano la manina del sistema: qui tengono la stessa mano del resto */
-html,
+html {
+  cursor: var(--mano);
+}
+
 a,
 button,
 label,
 summary,
 select {
-  cursor: var(--mano);
+  cursor: var(--mano-link);
 }
 
 /* una colonna alta almeno quanto lo schermo: sulle pagine corte il footer resta in fondo */

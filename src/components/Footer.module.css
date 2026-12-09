@@ -184,22 +184,34 @@
   transform: translateY(-3px);
 }
 
+/* angoli meno tondi della pillola: se l'indirizzo va a capo, gli angoli non tagliano le lettere */
 .email {
+  border-radius: 1rem;
   font-size: 0.95rem;
   overflow-wrap: anywhere;
 }
 
 .link:focus-visible,
-.email:focus-visible {
+.email:focus-visible,
+.socialLink:focus-visible,
+.suSu:focus-visible {
   outline: 2px solid var(--accento);
   outline-offset: 3px;
 }
 
 .socialLink:focus-visible,
 .suSu:focus-visible {
-  outline: 2px solid var(--accento);
-  outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* sul telefono il neon non si accende avvicinando il mouse: al tocco la voce si illumina subito */
+@media (hover: none) {
+  .link.link:active,
+  .email.email:active {
+    --sopra: 1;
+    color: var(--accento);
+    transition-duration: 0s;
+  }
 }
 
 .fondo {
@@ -296,11 +308,6 @@
   .footer,
   .footer:hover {
     transform: none;
-    transition: none;
-  }
-
-  .link,
-  .socialLink {
     transition: none;
   }
 }
