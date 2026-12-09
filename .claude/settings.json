@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(src/**)",
+      "Edit(public/**)",
+      "Edit(scripts/**)",
+      "Edit(CLAUDE.md)",
+      "Edit(README.md)",
+      "Edit(AGENTS.md)",
+      "Edit(next.config.mjs)",
+      "Bash(npm run build)",
+      "Bash(npm run lingue)",
+      "Bash(npm run lingue *)",
+      "Bash(npm run dev)",
+      "Bash(npm start)",
+      "Bash(npx next build)",
+      "Bash(npx next start *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push)",
+      "Bash(git push origin main)",
+      "PowerShell(npm run build)",
+      "PowerShell(npm run lingue *)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)"
+    ]
+  }
+}
