@@ -61,9 +61,7 @@
     --sopra 0.3s ease-out,
     border-color 0.4s,
     box-shadow 0.4s,
-    transform 0.3s,
-    translate 0.3s,
-    scale 0.3s;
+    transform 0.3s;
 }
 
 .vetro-neon.vetro-neon::before {
@@ -244,9 +242,8 @@
   .vetro-neon.vetro-neon:not(.vetro-neon-latente):active,
   .vetro-neon.vetro-neon[data-sollevata] {
     --sopra: 1;
-    /* translate e scale si sommano al transform della CTA: le frecce della galleria restano centrate */
-    translate: 0 -4px;
-    scale: 1.04;
+    /* prende il posto degli altri effetti della CTA, così non si sommano; le frecce della galleria hanno la loro versione */
+    transform: translateY(-4px) scale(1.04);
     border-color: rgba(255, 140, 110, 0.45);
   }
 

@@ -201,9 +201,15 @@
     border-color 0.4s,
     box-shadow 0.4s,
     opacity 0.3s,
-    transform 0.3s,
-    translate 0.3s,
-    scale 0.3s;
+    transform 0.3s;
+}
+
+/* col dito la freccia si solleva come le altre CTA, ma resta centrata sulle palline */
+@media (hover: none) {
+  .binario > .freccia.freccia[data-vista]:active,
+  .binario > .freccia.freccia[data-vista][data-sollevata] {
+    transform: translateY(calc(-50% - 4px)) scale(1.04);
+  }
 }
 
 .freccia[data-vista] {

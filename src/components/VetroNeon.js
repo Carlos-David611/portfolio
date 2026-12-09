@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SITO } from "@/gestione-lingua/config";
 
 // da quanti px di distanza il neon comincia ad accendersi
 const RAGGIO = 140;
@@ -108,17 +109,27 @@ export default function VetroNeon() {
       // lì la CTA si solleva mentre premi (:active) e la scheda si apre subito
       // Anche email e link verso altri siti partono subito: un clic rifatto dopo l'attesa non viene più
       // dal dito, e il browser chiederebbe conferma prima di aprire Mail, LinkedIn o GitHub
-      const internoAlSito = link?.origin === location.origin;
-      if (!link || menoMovimento.matches || link.target === "_blank" || !internoAlSito) return;
+      if (!link || menoMovimento.matches || link.target === "_blank" || !internoAlSito(link)) return;
       if ("rimandato" in link.dataset) {
         delete link.dataset.rimandato;
         return;
       }
       e.preventDefault();
-      setTimeout(() => {
+      // toccando un altro link mentre si aspetta, vale solo l'ultimo
+      clearTimeout(timerApri);
+      timerApri = setTimeout(() => {
+        timerApri = 0;
         link.dataset.rimandato = "";
         link.click();
       }, SOLLEVA);
+    }
+    let timerApri = 0;
+    // anche un link scritto con l'indirizzo completo del sito conta come interno (es. dalle anteprime)
+    const sitoPubblicato = new URL(SITO).hostname;
+    function internoAlSito(link) {
+      const indirizzo = new URL(link.href, location.href);
+      if (indirizzo.protocol !== "http:" && indirizzo.protocol !== "https:") return false;
+      return indirizzo.hostname === location.hostname || indirizzo.hostname === sitoPubblicato;
     }
     document.addEventListener("click", tocco, true);
 
@@ -127,7 +138,12 @@ export default function VetroNeon() {
     return () => {
       mouse.removeEventListener("change", collega);
       document.removeEventListener("click", tocco, true);
-      for (const timer of timerSolleva.values()) clearTimeout(timer);
+      clearTimeout(timerApri);
+      // nessuna CTA deve restare sollevata se il componente viene tolto a metà tocco
+      for (const [el, timer] of timerSolleva) {
+        clearTimeout(timer);
+        delete el.dataset.sollevata;
+      }
       scollega();
     };
   }, []);
