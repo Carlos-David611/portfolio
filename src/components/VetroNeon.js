@@ -68,13 +68,21 @@ export default function VetroNeon() {
       window.removeEventListener("pointermove", muovi);
       window.removeEventListener("scroll", pianifica);
       document.removeEventListener("pointerout", esci);
+      // passando dal mouse al dito (es. portatile che diventa tablet) nessuna CTA deve restare accesa
+      for (const el of cta) {
+        if ("neon" in el.dataset) {
+          el.style.setProperty("--vicino", "0");
+          delete el.dataset.neon;
+        }
+      }
     }
 
     const dito = window.matchMedia("(hover: none)");
     const menoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
     // quanto resta sollevata prima di aprire la pagina: abbastanza per vederla, non per aspettare
     const SOLLEVA = 180;
-    let timerSolleva = 0;
+    // un timer per ogni CTA: toccandone due di fila, anche la prima torna giù
+    const timerSolleva = new Map();
 
     function tocco(e) {
       if (!dito.matches || e.defaultPrevented || e.button !== 0) return;
@@ -85,8 +93,14 @@ export default function VetroNeon() {
       if (!el) return;
 
       el.dataset.sollevata = "";
-      clearTimeout(timerSolleva);
-      timerSolleva = setTimeout(() => delete el.dataset.sollevata, SOLLEVA + 300);
+      clearTimeout(timerSolleva.get(el));
+      timerSolleva.set(
+        el,
+        setTimeout(() => {
+          delete el.dataset.sollevata;
+          timerSolleva.delete(el);
+        }, SOLLEVA + 300),
+      );
 
       // i pulsanti (es. le frecce delle Esperienze) fanno subito la loro azione: si sollevano e basta.
       // I link aspettano un attimo, così il sollevamento si vede prima di cambiare pagina
@@ -110,7 +124,7 @@ export default function VetroNeon() {
     return () => {
       mouse.removeEventListener("change", collega);
       document.removeEventListener("click", tocco, true);
-      clearTimeout(timerSolleva);
+      for (const timer of timerSolleva.values()) clearTimeout(timer);
       scollega();
     };
   }, []);

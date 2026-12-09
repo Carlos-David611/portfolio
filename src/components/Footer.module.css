@@ -212,6 +212,12 @@
     color: var(--accento);
     transition-duration: 0s;
   }
+
+  /* di giorno il vetro neon rimette il colore del testo: qui serve una regola più precisa */
+  :global(:root[data-tema="giorno"]) .footer .link.link.link:active,
+  :global(:root[data-tema="giorno"]) .footer .email.email.email:active {
+    color: var(--accento);
+  }
 }
 
 .fondo {

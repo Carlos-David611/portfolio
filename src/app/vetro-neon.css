@@ -1,7 +1,8 @@
 /* le CTA in vetro (.vetro-neon). Gli strati, dal basso:
-   1. il vetro fumé: sfoca quello che c'è dietro (backdrop-filter)
-   2. ::before, il neon: due macchie di luce nei colori della pagina
-   3. ::after, la superficie: sfoca di nuovo il neon, così sembra dentro il vetro
+   1. il vetro fumé: un fondo scuro semitrasparente, senza sfocare lo sfondo dietro
+      (sfocarlo a ogni fotogramma, con lo sfondo animato, faceva scattare la pagina)
+   2. ::before, il neon: due macchie di luce sfumate nei colori della pagina
+   3. ::after, la superficie: un riflesso chiaro in alto, così il neon sembra dentro il vetro
    4. il testo o l'icona
    VetroNeon.js scrive --vicino (0 lontano, 1 sopra), --mx e --my (dove sta il cursore) */
 
@@ -60,7 +61,9 @@
     --sopra 0.3s ease-out,
     border-color 0.4s,
     box-shadow 0.4s,
-    transform 0.3s;
+    transform 0.3s,
+    translate 0.3s,
+    scale 0.3s;
 }
 
 .vetro-neon.vetro-neon::before {
@@ -167,6 +170,11 @@
   box-shadow: none;
 }
 
+/* disattivato anche di giorno: il neon quasi spento, così non sembra cliccabile */
+:root[data-tema="giorno"] .vetro-neon.vetro-neon:not(.vetro-neon-notte):disabled::before {
+  opacity: 0.12;
+}
+
 .vetro-neon.vetro-neon.vetro-neon-latente {
   background:
     linear-gradient(
@@ -175,8 +183,6 @@
       rgba(255, 255, 255, calc(0.015 * var(--forza)))
     ),
     rgba(16, 13, 12, calc(0.38 * var(--forza)));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   border-color: rgba(255, 140, 110, calc(0.3 * var(--forza)));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, calc(0.32 * var(--forza))),
@@ -238,7 +244,9 @@
   .vetro-neon.vetro-neon:not(.vetro-neon-latente):active,
   .vetro-neon.vetro-neon[data-sollevata] {
     --sopra: 1;
-    transform: translateY(-4px) scale(1.04);
+    /* translate e scale si sommano al transform della CTA: le frecce della galleria restano centrate */
+    translate: 0 -4px;
+    scale: 1.04;
     border-color: rgba(255, 140, 110, 0.45);
   }
 
