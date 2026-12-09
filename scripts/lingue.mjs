@@ -1,14 +1,3 @@
-// Controlla le traduzioni del sito.
-//
-//   npm run lingue               controlla tutto
-//   npm run lingue -- --conferma le traduzioni segnalate come vecchie vanno bene così
-//
-// Parte anche da solo prima di ogni build (npm run build): con un errore la build si ferma.
-//
-// ERRORI: un testo che manca in una lingua, una chiave scritta male nel codice, un {segnaposto} diverso
-// AVVISI: l'italiano è cambiato ma la traduzione no, un testo che nessuno usa
-//
-// Per accorgersi dei cambi tiene un'impronta di ogni testo in src/gestione-lingua/stato.json (si aggiorna da solo).
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
