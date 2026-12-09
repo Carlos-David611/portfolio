@@ -106,7 +106,10 @@ export default function VetroNeon() {
       // I link aspettano un attimo, così il sollevamento si vede prima di cambiare pagina
       // I link in una nuova scheda no: Safari su iPhone blocca le schede aperte dopo un'attesa,
       // lì la CTA si solleva mentre premi (:active) e la scheda si apre subito
-      if (!link || menoMovimento.matches || link.target === "_blank") return;
+      // Anche email e link verso altri siti partono subito: un clic rifatto dopo l'attesa non viene più
+      // dal dito, e il browser chiederebbe conferma prima di aprire Mail, LinkedIn o GitHub
+      const internoAlSito = link?.origin === location.origin;
+      if (!link || menoMovimento.matches || link.target === "_blank" || !internoAlSito) return;
       if ("rimandato" in link.dataset) {
         delete link.dataset.rimandato;
         return;
