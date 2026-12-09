@@ -45,6 +45,7 @@ Il build può aggiornare `stato.json`: rilancia `git status` e includilo.
   - per esempio: "Email, LinkedIn e GitHub si aprono subito al tocco, senza la conferma del browser".
 - In fondo al messaggio, dopo una riga vuota, aggiungi la riga di attribuzione richiesta dalle istruzioni di sistema, se presente.
 - In PowerShell, passa il messaggio con una here-string `@'...'@`, con `'@` a inizio riga.
+- Niente virgolette doppie `"` nel messaggio: Windows PowerShell 5.1 le toglie e spezza il messaggio in pezzi, che git prende per nomi di file e il commit fallisce. Usa le virgolette basse « » oppure nessuna.
 
 ## 5. Push
 
